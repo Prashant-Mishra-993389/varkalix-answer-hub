@@ -57,14 +57,6 @@ export default {
 				card: {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
-				},
-				chat: {
-					user: 'hsl(var(--chat-user))',
-					'user-foreground': 'hsl(var(--chat-user-foreground))',
-					ai: 'hsl(var(--chat-ai))',
-					'ai-foreground': 'hsl(var(--chat-ai-foreground))',
-					aggregator: 'hsl(var(--chat-aggregator))',
-					'aggregator-foreground': 'hsl(var(--chat-aggregator-foreground))',
 				}
 			},
 			borderRadius: {
@@ -74,29 +66,21 @@ export default {
 			},
 			keyframes: {
 				'accordion-down': {
-					from: {
-						height: '0'
-					},
-					to: {
-						height: 'var(--radix-accordion-content-height)'
-					}
+					from: { height: '0' },
+					to: { height: 'var(--radix-accordion-content-height)' }
 				},
 				'accordion-up': {
-					from: {
-						height: 'var(--radix-accordion-content-height)'
-					},
-					to: {
-						height: '0'
-					}
+					from: { height: 'var(--radix-accordion-content-height)' },
+					to: { height: '0' }
 				},
-				'gradient-x': {
-					'0%, 100%': {
-						'background-size': '200% 200%',
-						'background-position': 'left center'
+				'slideInUp': {
+					'0%': {
+						opacity: '0',
+						transform: 'translateY(30px)'
 					},
-					'50%': {
-						'background-size': '200% 200%',
-						'background-position': 'right center'
+					'100%': {
+						opacity: '1',
+						transform: 'translateY(0)'
 					}
 				},
 				'float': {
@@ -104,10 +88,10 @@ export default {
 						transform: 'translateY(0px) rotate(0deg)'
 					},
 					'33%': {
-						transform: 'translateY(-30px) rotate(120deg)'
+						transform: 'translateY(-20px) rotate(120deg)'
 					},
 					'66%': {
-						transform: 'translateY(20px) rotate(240deg)'
+						transform: 'translateY(10px) rotate(240deg)'
 					}
 				},
 				'pulse-dot': {
@@ -119,47 +103,14 @@ export default {
 						opacity: '1',
 						transform: 'scale(1.2)'
 					}
-				},
-				'slide-in-right': {
-					'0%': {
-						opacity: '0',
-						transform: 'translateX(100px) scale(0.8)'
-					},
-					'100%': {
-						opacity: '1',
-						transform: 'translateX(0) scale(1)'
-					}
-				},
-				'slide-in-left': {
-					'0%': {
-						opacity: '0',
-						transform: 'translateX(-100px) scale(0.8)'
-					},
-					'100%': {
-						opacity: '1',
-						transform: 'translateX(0) scale(1)'
-					}
-				},
-				'slide-in-up': {
-					'0%': {
-						opacity: '0',
-						transform: 'translateY(50px) scale(0.9)'
-					},
-					'100%': {
-						opacity: '1',
-						transform: 'translateY(0) scale(1)'
-					}
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
-				'gradient-x': 'gradient-x 15s ease infinite',
+				'slideInUp': 'slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
 				'float': 'float 20s infinite linear',
-				'pulse-dot': 'pulse-dot 1.4s ease-in-out infinite',
-				'slide-in-right': 'slide-in-right 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-				'slide-in-left': 'slide-in-left 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-				'slide-in-up': 'slide-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1)'
+				'pulse-dot': 'pulse-dot 1.4s ease-in-out infinite'
 			},
 			backgroundImage: {
 				'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',

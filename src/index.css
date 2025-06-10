@@ -3,54 +3,47 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Premium Dark Design System with Advanced Animations */
+/* Premium Professional Dark Design System */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
 
 @layer base {
   :root {
-    --background: 220 27% 8%;
+    /* Professional Dark Theme */
+    --background: 220 13% 9%;
     --foreground: 210 40% 98%;
 
-    --card: 220 27% 10%;
+    --card: 220 13% 11%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 220 27% 10%;
+    --popover: 220 13% 11%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 263 70% 50%;
+    --primary: 210 100% 56%;
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 220 27% 15%;
+    --secondary: 220 13% 15%;
     --secondary-foreground: 210 40% 98%;
 
-    --muted: 220 27% 15%;
+    --muted: 220 13% 15%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 263 70% 50%;
+    --accent: 195 100% 50%;
     --accent-foreground: 210 40% 98%;
 
     --destructive: 0 62% 30%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 220 27% 20%;
-    --input: 220 27% 15%;
-    --ring: 263 70% 50%;
+    --border: 220 13% 20%;
+    --input: 220 13% 15%;
+    --ring: 210 100% 56%;
 
-    --radius: 1rem;
+    --radius: 0.75rem;
 
-    /* Premium gradients */
-    --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-    --gradient-accent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-    --gradient-bg: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
-
-    /* Chat-specific premium colors */
-    --chat-user: 263 70% 50%;
-    --chat-user-foreground: 210 40% 98%;
-    --chat-ai: 220 27% 15%;
-    --chat-ai-foreground: 210 40% 98%;
-    --chat-aggregator: 142 71% 45%;
-    --chat-aggregator-foreground: 210 40% 98%;
+    /* Professional gradients */
+    --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+    --gradient-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+    --glass-bg: rgba(15, 23, 42, 0.8);
   }
 }
 
@@ -72,79 +65,73 @@
 }
 
 @layer components {
-  /* Premium Glass Effect */
+  /* Professional Glass Effect */
   .glass {
-    @apply backdrop-blur-md bg-white/10 border border-white/20;
-  }
-
-  .glass-dark {
-    @apply backdrop-blur-md bg-black/20 border border-white/10;
-  }
-
-  /* Advanced Chat Bubbles */
-  .chat-bubble {
-    @apply rounded-2xl px-6 py-4 max-w-[85%] break-words relative;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1);
-  }
-
-  .user-message {
-    @apply ml-auto;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    animation: slideInRight 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .ai-message {
-    @apply mr-auto glass-dark text-foreground;
-    animation: slideInLeft 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .aggregator-message {
-    @apply mr-auto;
-    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-    color: white;
-    animation: slideInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-    border: 2px solid rgba(56, 239, 125, 0.3);
+    @apply backdrop-blur-xl bg-white/5 border border-white/10;
+    background: var(--glass-bg);
   }
 
   /* Premium Input Styling */
   .premium-input {
-    @apply glass-dark rounded-full px-8 py-4 text-lg placeholder:text-muted-foreground/70;
+    @apply glass rounded-2xl px-6 py-4 text-lg placeholder:text-muted-foreground/70;
     backdrop-filter: blur(20px);
-    border: 2px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .premium-input:focus {
     border-color: hsl(var(--primary));
-    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), 0 20px 40px rgba(102, 126, 234, 0.1);
-    transform: translateY(-2px);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1), 0 20px 40px rgba(59, 130, 246, 0.05);
+  }
+
+  /* Professional Message Bubbles */
+  .message-bubble {
+    @apply rounded-2xl px-6 py-4 backdrop-blur-xl border border-white/10;
+    background: rgba(30, 41, 59, 0.6);
+    animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .user-message {
+    @apply ml-auto;
+    background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+    color: white;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+
+  .ai-message {
+    @apply mr-auto;
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .aggregator-message {
+    @apply mr-auto;
+    background: rgba(30, 41, 59, 0.9);
+    border: 2px solid rgba(59, 130, 246, 0.3);
+  }
+
+  /* Typing Animation */
+  .typewriter {
+    overflow: hidden;
+    border-right: 2px solid hsl(var(--primary));
+    animation: typing 2s steps(40, end), blink-caret 0.75s step-end infinite;
   }
 
   /* Loading Animation */
-  .typing-indicator {
+  .loading-dots {
     @apply flex space-x-2 items-center;
   }
 
-  .typing-dot {
-    @apply w-3 h-3 rounded-full;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  .loading-dot {
+    @apply w-2 h-2 rounded-full bg-primary;
     animation: pulse-dot 1.4s ease-in-out infinite;
   }
 
-  .typing-dot:nth-child(2) {
-    animation-delay: 0.2s;
-  }
+  .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dot:nth-child(3) { animation-delay: 0.4s; }
 
-  .typing-dot:nth-child(3) {
-    animation-delay: 0.4s;
-  }
-
-  /* Premium Animations */
-  .floating-orbs {
+  /* Animated Background */
+  .animated-bg {
     position: fixed;
     top: 0;
     left: 0;
@@ -155,74 +142,87 @@
     overflow: hidden;
   }
 
-  .orb {
+  .floating-particle {
     position: absolute;
     border-radius: 50%;
-    opacity: 0.6;
-    filter: blur(1px);
+    opacity: 0.1;
     animation: float 20s infinite linear;
   }
 
-  .orb:nth-child(1) {
-    width: 200px;
-    height: 200px;
-    background: radial-gradient(circle, #667eea, #764ba2);
-    top: 10%;
-    left: 10%;
+  .particle-1 {
+    width: 4px;
+    height: 4px;
+    background: #3b82f6;
+    top: 20%;
+    left: 20%;
     animation-duration: 25s;
   }
 
-  .orb:nth-child(2) {
-    width: 150px;
-    height: 150px;
-    background: radial-gradient(circle, #f093fb, #f5576c);
+  .particle-2 {
+    width: 6px;
+    height: 6px;
+    background: #06b6d4;
     top: 60%;
-    right: 20%;
+    right: 30%;
     animation-duration: 30s;
     animation-direction: reverse;
   }
 
-  .orb:nth-child(3) {
-    width: 100px;
-    height: 100px;
-    background: radial-gradient(circle, #4facfe, #00f2fe);
-    bottom: 20%;
-    left: 30%;
+  .particle-3 {
+    width: 3px;
+    height: 3px;
+    background: #8b5cf6;
+    bottom: 30%;
+    left: 60%;
     animation-duration: 35s;
   }
+
+  /* Hero Section */
+  .hero-section {
+    @apply min-h-screen flex flex-col items-center justify-center relative;
+    background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+  }
+
+  .logo-container {
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .logo-slide-up {
+    transform: translateY(-200px) scale(0.7);
+    opacity: 0.8;
+  }
+
+  /* Navigation */
+  .nav-link {
+    @apply text-muted-foreground hover:text-foreground transition-colors duration-200 relative;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: -4px;
+    left: 50%;
+    background: var(--gradient-primary);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+  }
+
+  .nav-link:hover::after {
+    width: 100%;
+  }
 }
 
-/* Advanced Keyframes */
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(100px) scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
-
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-100px) scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
-
+/* Professional Keyframes */
 @keyframes slideInUp {
   from {
     opacity: 0;
-    transform: translateY(50px) scale(0.9);
+    transform: translateY(30px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -231,10 +231,10 @@
     transform: translateY(0px) rotate(0deg);
   }
   33% {
-    transform: translateY(-30px) rotate(120deg);
+    transform: translateY(-20px) rotate(120deg);
   }
   66% {
-    transform: translateY(20px) rotate(240deg);
+    transform: translateY(10px) rotate(240deg);
   }
 }
 
@@ -249,45 +249,27 @@
   }
 }
 
-@keyframes gradient-shift {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
 }
 
-/* Premium Scrollbar */
+@keyframes blink-caret {
+  from, to { border-color: transparent; }
+  50% { border-color: hsl(var(--primary)); }
+}
+
+/* Scrollbar */
 .chat-container::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 
 .chat-container::-webkit-scrollbar-track {
   background: rgba(255, 255, 255, 0.05);
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 .chat-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 4px;
-}
-
-.chat-container::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .chat-bubble {
-    @apply max-w-[90%] px-4 py-3;
-  }
-  
-  .premium-input {
-    @apply px-6 py-3 text-base;
-  }
-  
-  .orb {
-    opacity: 0.3;
-  }
+  background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+  border-radius: 3px;
 }
