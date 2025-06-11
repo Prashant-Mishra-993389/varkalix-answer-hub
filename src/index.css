@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -192,7 +191,7 @@
   }
 
   .loading-spinner {
-    @apply w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin;
+    @apply w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin;
   }
 
   /* Chat Input */
