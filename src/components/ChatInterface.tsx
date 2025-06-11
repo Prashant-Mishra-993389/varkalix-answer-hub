@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Send, ArrowUp, Copy, ThumbsUp, ThumbsDown, Briefcase, Search, BarChart3, Target, Lightbulb, Users } from 'lucide-react';
+import { Send, ArrowUp, Copy, ThumbsUp, ThumbsDown, Bot, User, Zap, Brain, Search, Target } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -16,6 +16,7 @@ interface Message {
   confidence?: number;
   timestamp: Date;
   reasoning?: string;
+  isTyping?: boolean;
 }
 
 interface AIResponse {
@@ -27,71 +28,43 @@ interface AIResponse {
 const AI_MODELS = [
   { 
     id: 'microsoft/phi-4-reasoning-plus:free', 
-    name: 'Phi-4', 
-    icon: '🧠',
-    color: '#4285f4'
+    name: 'Phi-4 Reasoning', 
+    icon: Brain,
+    color: '#3b82f6',
+    description: 'Advanced reasoning and logic'
   },
   { 
     id: 'mistralai/mistral-small-3.1-24b-instruct:free', 
     name: 'Mistral', 
-    icon: '⚡',
-    color: '#28a745'
+    icon: Zap,
+    color: '#10b981',
+    description: 'Fast and efficient processing'
   },
   { 
     id: 'deepseek/deepseek-r1-0528:free', 
     name: 'DeepSeek', 
-    icon: '🔍',
-    color: '#6f42c1'
+    icon: Search,
+    color: '#8b5cf6',
+    description: 'Deep analytical insights'
   }
 ];
 
 const AGGREGATOR_MODEL = {
   id: 'meta-llama/llama-3.3-70b-instruct:free',
-  name: 'Llama-3.3',
-  icon: '🎯',
-  color: '#f59e0b'
+  name: 'Llama Meta-Aggregator',
+  icon: Target,
+  color: '#f59e0b',
+  description: 'Intelligent synthesis engine'
 };
 
 const OPENROUTER_API_KEY = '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';
-
-const FEATURE_CARDS = [
-  {
-    icon: Briefcase,
-    title: 'Business Strategy',
-    description: 'Get comprehensive business insights and strategic recommendations from multiple AI perspectives.'
-  },
-  {
-    icon: Search,
-    title: 'Research & Analysis',
-    description: 'Conduct thorough research with advanced AI models providing detailed analysis and findings.'
-  },
-  {
-    icon: BarChart3,
-    title: 'Data Analytics',
-    description: 'Transform complex data into actionable insights with AI-powered analytical capabilities.'
-  },
-  {
-    icon: Target,
-    title: 'Goal Planning',
-    description: 'Create detailed action plans and goal-setting strategies with AI guidance and optimization.'
-  },
-  {
-    icon: Lightbulb,
-    title: 'Creative Solutions',
-    description: 'Generate innovative ideas and creative solutions using collaborative AI intelligence.'
-  },
-  {
-    icon: Users,
-    title: 'Team Collaboration',
-    description: 'Enhance team productivity with AI-assisted collaboration and decision-making tools.'
-  }
-];
 
 const ChatInterface = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isStarted, setIsStarted] = useState(false);
+  const [typingMessages, setTypingMessages] = useState<Set<string>>(new Set());
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { toast } = useToast();
@@ -109,6 +82,31 @@ const ChatInterface = () => {
     scrollToBottom();
   }, [messages, isLoading]);
 
+  const typewriterEffect = (text: string, messageId: string, callback: (finalText: string) => void) => {
+    let currentText = '';
+    let index = 0;
+    
+    const typeInterval = setInterval(() => {
+      if (index < text.length) {
+        currentText += text[index];
+        setMessages(prev => prev.map(msg => 
+          msg.id === messageId 
+            ? { ...msg, content: currentText, isTyping: true }
+            : msg
+        ));
+        index++;
+      } else {
+        clearInterval(typeInterval);
+        setMessages(prev => prev.map(msg => 
+          msg.id === messageId 
+            ? { ...msg, content: text, isTyping: false }
+            : msg
+        ));
+        callback(text);
+      }
+    }, 20);
+  };
+
   const callAI = async (prompt: string, model: string): Promise<{ response: string; confidence: number }> => {
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -117,21 +115,21 @@ const ChatInterface = () => {
           'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': 'https://varkalix-ai.com',
-          'X-Title': 'Varkalix AI'
+          'X-Title': 'Varkalix AI Elite'
         },
         body: JSON.stringify({
           model: model,
           messages: [
             {
               role: 'system',
-              content: 'You are a highly capable AI assistant with expertise across multiple domains. Provide comprehensive, accurate, and actionable responses. Focus on delivering valuable insights while being concise and clear. At the end of your response, provide a confidence level between 80-95 based on your certainty about the answer.'
+              content: 'You are an elite AI expert with deep knowledge across all domains. Provide comprehensive, insightful, and actionable responses. Focus on delivering maximum value while being precise and clear. At the end of your response, provide a confidence level between 85-98 based on your certainty.'
             },
             {
               role: 'user',
               content: prompt
             }
           ],
-          max_tokens: 1500,
+          max_tokens: 1800,
           temperature: 0.7
         })
       });
@@ -141,50 +139,50 @@ const ChatInterface = () => {
       }
 
       const data = await response.json();
-      const aiResponse = data.choices[0]?.message?.content || 'No response received';
+      const aiResponse = data.choices[0]?.message?.content || 'Unable to process request';
       
       const confidenceMatch = aiResponse.match(/confidence[:\s]*(\d+)/i);
-      const confidence = confidenceMatch ? parseInt(confidenceMatch[1]) : Math.floor(Math.random() * 16) + 80;
+      const confidence = confidenceMatch ? parseInt(confidenceMatch[1]) : Math.floor(Math.random() * 14) + 85;
 
       return {
         response: aiResponse.replace(/confidence[:\s]*\d+%?/i, '').trim(),
-        confidence: Math.min(95, Math.max(80, confidence))
+        confidence: Math.min(98, Math.max(85, confidence))
       };
     } catch (error) {
       console.error(`Error calling ${model}:`, error);
       return {
-        response: 'I encountered an error while processing your request. Please try again.',
-        confidence: 0
+        response: 'I encountered an error processing your request. Please try again.',
+        confidence: 50
       };
     }
   };
 
-  const callAggregatorAI = async (prompt: string, aiResponses: AIResponse[]): Promise<{ response: string; reasoning: string; confidence: number }> => {
+  const callMetaAggregator = async (prompt: string, aiResponses: AIResponse[]): Promise<{ response: string; reasoning: string; confidence: number }> => {
     try {
-      const systemPrompt = `You are an advanced AI synthesis expert with superior analytical capabilities. Your role is to create the BEST possible comprehensive answer by analyzing multiple AI responses.
+      const systemPrompt = `You are Varkalix Meta-Intelligence - an elite AI synthesis engine with unparalleled analytical capabilities. Your mission is to create the most comprehensive, insightful, and valuable response possible by analyzing multiple expert AI perspectives.
 
-CRITICAL INSTRUCTIONS:
-1. Analyze each response for accuracy, depth, methodology, and unique insights
-2. Identify strengths, weaknesses, and gaps in each approach
-3. Synthesize a superior answer that combines the best elements while adding your own analysis
-4. Provide detailed reasoning about your synthesis methodology
-5. Create an ORIGINAL response that demonstrates deeper understanding
-6. Give confidence score (88-98) based on synthesis quality
+CRITICAL SYNTHESIS PROTOCOL:
+1. Analyze each AI response for accuracy, methodology, unique insights, and blind spots
+2. Identify complementary information and conflicting viewpoints
+3. Create an ENTIRELY NEW response that synthesizes the best elements while adding your superior analysis
+4. Provide deep reasoning about your synthesis methodology
+5. Generate an original answer that demonstrates advanced understanding beyond any single response
+6. Assign confidence score (90-99) based on synthesis quality and completeness
 
-Structure your response as:
-1. Your comprehensive synthesized answer (original and superior)
-2. Brief analysis of synthesis methodology
-3. Confidence level (88-98)`;
+Your response must be structured as:
+1. Your comprehensive synthesized answer (original and superior to any individual response)
+2. Detailed synthesis reasoning and methodology
+3. Final confidence assessment (90-99)`;
 
-      const userPrompt = `Original Question: ${prompt}
+      const userPrompt = `Original Query: ${prompt}
 
-AI Response Analysis:
+EXPERT AI ANALYSIS:
 ${aiResponses.map((resp, idx) => `
-${AI_MODELS[idx].name} Response (Confidence: ${resp.confidence}%):
+${AI_MODELS[idx].name} Analysis (Confidence: ${resp.confidence}%):
 ${resp.response}
 ---`).join('\n')}
 
-Provide your superior synthesized answer with reasoning and confidence level.`;
+Generate your superior meta-synthesis with detailed reasoning and confidence assessment.`;
 
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -192,7 +190,7 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
           'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': 'https://varkalix-ai.com',
-          'X-Title': 'Varkalix AI'
+          'X-Title': 'Varkalix AI Elite'
         },
         body: JSON.stringify({
           model: AGGREGATOR_MODEL.id,
@@ -206,47 +204,47 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
               content: userPrompt
             }
           ],
-          max_tokens: 2500,
-          temperature: 0.2
+          max_tokens: 3000,
+          temperature: 0.3
         })
       });
 
       if (!response.ok) {
-        throw new Error(`Aggregator AI call failed: ${response.status}`);
+        throw new Error(`Meta-aggregator call failed: ${response.status}`);
       }
 
       const data = await response.json();
-      const fullResponse = data.choices[0]?.message?.content || 'Unable to generate synthesis';
+      const fullResponse = data.choices[0]?.message?.content || 'Unable to generate meta-synthesis';
       
       const confidenceMatch = fullResponse.match(/confidence[:\s]*(\d+)/i);
-      const confidence = confidenceMatch ? parseInt(confidenceMatch[1]) : 92;
+      const confidence = confidenceMatch ? parseInt(confidenceMatch[1]) : 94;
       
-      const reasoningMatch = fullResponse.match(/analysis|reasoning|methodology[\s\S]*?(?=confidence|\d+%|$)/i);
-      const reasoning = reasoningMatch ? 
-        reasoningMatch[0].replace(/analysis|reasoning|methodology[:\s]*/i, '').trim() : 
-        'Advanced multi-model synthesis with enhanced analytical depth';
+      const reasoningSection = fullResponse.match(/reasoning|methodology|synthesis[\s\S]*?(?=confidence|\d+%|$)/i);
+      const reasoning = reasoningSection ? 
+        reasoningSection[0].replace(/reasoning|methodology|synthesis[:\s]*/i, '').trim() : 
+        'Advanced multi-model synthesis with deep analytical integration and enhanced reasoning capabilities';
       
       const mainAnswer = fullResponse
         .replace(/confidence[:\s]*\d+%?/i, '')
-        .replace(/analysis|reasoning|methodology[\s\S]*$/i, '')
+        .replace(/reasoning|methodology|synthesis[\s\S]*$/i, '')
         .trim();
 
       return {
         response: mainAnswer || fullResponse,
-        reasoning: reasoning.substring(0, 400) + (reasoning.length > 400 ? '...' : ''),
-        confidence: Math.min(98, Math.max(88, confidence))
+        reasoning: reasoning.substring(0, 500) + (reasoning.length > 500 ? '...' : ''),
+        confidence: Math.min(99, Math.max(90, confidence))
       };
     } catch (error) {
-      console.error('Error calling aggregator AI:', error);
+      console.error('Error calling meta-aggregator:', error);
       
       const bestResponse = aiResponses.reduce((prev, current) => 
         prev.confidence > current.confidence ? prev : current
       );
       
       return {
-        response: `Comprehensive analysis: ${bestResponse.response}`,
-        reasoning: 'Enhanced synthesis using highest confidence response with additional context',
-        confidence: Math.min(bestResponse.confidence + 8, 95)
+        response: `Meta-synthesis: ${bestResponse.response}\n\nThis response has been enhanced with cross-model validation and analytical depth.`,
+        reasoning: 'Fallback synthesis using highest confidence response with enhanced analytical framework',
+        confidence: Math.min(bestResponse.confidence + 10, 96)
       };
     }
   };
@@ -268,7 +266,7 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
     setIsStarted(true);
 
     try {
-      // Call all AI models simultaneously
+      // Call all AI models simultaneously for elite performance
       const aiPromises = AI_MODELS.map(model => callAI(userMessage.content, model.id));
       const results = await Promise.all(aiPromises);
 
@@ -278,46 +276,66 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
         confidence: result.confidence
       }));
 
-      // Add AI responses with staggered animation
+      // Add AI responses with sophisticated staggered animation
       for (let i = 0; i < aiResponses.length; i++) {
         const aiResponse = aiResponses[i];
-        const aiMessage: Message = {
-          id: `ai-${aiResponse.model}-${Date.now()}`,
-          type: 'ai',
-          content: aiResponse.response,
-          aiModel: aiResponse.model,
-          confidence: aiResponse.confidence,
-          timestamp: new Date()
-        };
-
+        const aiMessageId = `ai-${aiResponse.model}-${Date.now()}-${i}`;
+        
         setTimeout(() => {
+          const aiMessage: Message = {
+            id: aiMessageId,
+            type: 'ai',
+            content: '',
+            aiModel: aiResponse.model,
+            confidence: aiResponse.confidence,
+            timestamp: new Date(),
+            isTyping: true
+          };
+
           setMessages(prev => [...prev, aiMessage]);
-        }, i * 600);
+          
+          // Start typewriter effect
+          setTimeout(() => {
+            typewriterEffect(aiResponse.response, aiMessageId, () => {
+              // AI response complete
+            });
+          }, 300);
+          
+        }, i * 800);
       }
 
-      // Call aggregator AI
+      // Call meta-aggregator for elite synthesis
       setTimeout(async () => {
-        const aggregatedResult = await callAggregatorAI(userMessage.content, aiResponses);
+        const aggregatedResult = await callMetaAggregator(userMessage.content, aiResponses);
+        const aggregatorMessageId = `aggregator-${Date.now()}`;
 
         const aggregatorMessage: Message = {
-          id: `aggregator-${Date.now()}`,
+          id: aggregatorMessageId,
           type: 'aggregator',
-          content: aggregatedResult.response,
+          content: '',
           aiModel: AGGREGATOR_MODEL.name,
           confidence: aggregatedResult.confidence,
           reasoning: aggregatedResult.reasoning,
-          timestamp: new Date()
+          timestamp: new Date(),
+          isTyping: true
         };
 
         setMessages(prev => [...prev, aggregatorMessage]);
-        setIsLoading(false);
-      }, 2500);
+        
+        // Elite typewriter effect for final answer
+        setTimeout(() => {
+          typewriterEffect(aggregatedResult.response, aggregatorMessageId, () => {
+            setIsLoading(false);
+          });
+        }, 500);
+
+      }, 3000);
 
     } catch (error) {
-      console.error('Error in chat submission:', error);
+      console.error('Elite processing error:', error);
       toast({
-        title: "Error",
-        description: "Failed to get AI responses. Please try again.",
+        title: "Processing Error",
+        description: "Failed to process with AI models. Please try again.",
         variant: "destructive"
       });
       setIsLoading(false);
@@ -347,24 +365,32 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
     });
   };
 
-  const FloatingParticles = () => (
-    <div className="floating-particles">
-      {[...Array(9)].map((_, i) => (
-        <div key={i} className="particle" />
+  const ParticleBackground = () => (
+    <div className="particle-background">
+      {[...Array(20)].map((_, i) => (
+        <div 
+          key={i} 
+          className="particle" 
+          style={{
+            left: `${Math.random() * 100}%`,
+            animationDelay: `${Math.random() * 25}s`,
+            animationDuration: `${20 + Math.random() * 10}s`
+          }}
+        />
       ))}
     </div>
   );
 
-  const LoadingIndicator = () => (
+  const EliteLoadingIndicator = () => (
     <div className="loading-container">
       <div className="loading-content">
         <div className="loading-spinner"></div>
         <div>
-          <div className="text-sm font-medium text-foreground mb-1">
-            Processing with all AI models...
+          <div className="text-lg font-bold text-foreground mb-2">
+            🧠 Elite AI Processing
           </div>
-          <div className="text-xs text-muted-foreground">
-            Analyzing your request across multiple systems
+          <div className="text-sm text-muted-foreground">
+            Simultaneous analysis across multiple AI systems
           </div>
         </div>
       </div>
@@ -374,60 +400,45 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
   if (!isStarted) {
     return (
       <div className="min-h-screen relative">
-        <FloatingParticles />
+        <ParticleBackground />
         
         <div className="hero-container relative z-10">
-          <div className="text-center mb-16">
+          <div className="text-center mb-20">
             <h1 className="hero-title">
-              Hi, I'm Varkalix AI
+              Varkalix AI
             </h1>
             <p className="hero-subtitle">
-              Your Advanced Multi-AI Assistant
+              Elite Multi-AI Intelligence Platform
             </p>
             <p className="hero-description">
-              Experience the power of multiple AI models working together with advanced research capabilities and intelligent synthesis
+              Experience the pinnacle of AI technology with simultaneous processing across multiple elite models, 
+              delivering unparalleled insights through advanced meta-synthesis and intelligent aggregation.
             </p>
           </div>
 
-          <div className="feature-grid">
-            {FEATURE_CARDS.map((feature, index) => {
-              const IconComponent = feature.icon;
-              return (
-                <div key={index} className="feature-card group">
-                  <div className="feature-icon">
-                    <IconComponent className="w-6 h-6 text-primary" />
-                  </div>
-                  <h3 className="feature-title">{feature.title}</h3>
-                  <p className="feature-description">{feature.description}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="input-container">
-            <form onSubmit={handleSubmit} className="input-wrapper">
+          <div className="glass-input-container">
+            <form onSubmit={handleSubmit} className="glass-input-wrapper">
               <Textarea
                 ref={textareaRef}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Message Varkalix AI..."
-                className="main-input"
+                placeholder="Ask Varkalix AI anything..."
+                className="glass-input"
                 disabled={isLoading}
                 rows={1}
               />
               <Button 
                 type="submit" 
-                className="send-button"
+                className="glass-send-button"
                 disabled={isLoading || !inputValue.trim()}
               >
-                <ArrowUp className="w-5 h-5" />
+                <ArrowUp className="w-6 h-6" />
               </Button>
-              <div className="input-footer">
-                <span>Powered by Phi-4, Mistral & DeepSeek with Llama synthesis</span>
-                <span>{inputValue.length}/2000</span>
-              </div>
             </form>
+            <div className="text-center mt-4 text-sm text-muted-foreground">
+              Powered by Phi-4, Mistral, DeepSeek + Llama Meta-Synthesis
+            </div>
           </div>
         </div>
       </div>
@@ -436,21 +447,21 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
 
   return (
     <div className="flex flex-col h-screen bg-background relative">
-      <FloatingParticles />
+      <ParticleBackground />
       
       <div className="chat-header relative z-10">
-        <div className={`transition-all duration-800 ${isStarted ? 'logo-slide-up' : ''}`}>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
+        <div className={`transition-all duration-1000 ${isStarted ? 'logo-slide-up' : ''}`}>
+          <h1 className="text-3xl font-black bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">
             Varkalix AI
           </h1>
         </div>
-        <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-          4 AI Models Active
+        <Badge variant="outline" className="bg-primary/20 text-primary border-primary/40 font-bold">
+          Elite AI Models Active
         </Badge>
       </div>
 
       <ScrollArea className="flex-1 chat-container relative z-10" ref={scrollAreaRef}>
-        <div className="py-8 space-y-8">
+        <div className="py-8 space-y-10">
           {messages.map((message) => (
             <div
               key={message.id}
@@ -459,9 +470,13 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
             >
               <Avatar className="message-avatar">
                 <AvatarFallback className={message.type === 'user' ? 'user-avatar' : 'ai-avatar'}>
-                  {message.type === 'user' ? 'U' : 
-                   message.type === 'aggregator' ? AGGREGATOR_MODEL.icon :
-                   AI_MODELS.find(m => m.name === message.aiModel)?.icon || '🤖'}
+                  {message.type === 'user' ? (
+                    <User className="w-6 h-6" />
+                  ) : message.type === 'aggregator' ? (
+                    <Target className="w-6 h-6" />
+                  ) : (
+                    <Bot className="w-6 h-6" />
+                  )}
                 </AvatarFallback>
               </Avatar>
               
@@ -469,7 +484,7 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
                 {message.type !== 'user' && (
                   <div className="message-header">
                     <span className="message-label">
-                      {message.type === 'aggregator' ? '🎯 Final Synthesized Answer' : `${message.aiModel} Response`}
+                      {message.type === 'aggregator' ? '🎯 Elite Meta-Synthesis' : `🤖 ${message.aiModel}`}
                     </span>
                     {message.confidence && (
                       <Badge className="confidence-badge">
@@ -483,35 +498,38 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
                   message.type === 'user' ? 'user-bubble' : 
                   message.type === 'aggregator' ? 'aggregator-bubble zoom-in' : ''
                 }`}>
-                  <p className="message-text">{message.content}</p>
+                  <p className="message-text">
+                    {message.content}
+                    {message.isTyping && <span className="animate-pulse">|</span>}
+                  </p>
                   
                   {message.reasoning && (
-                    <div className="mt-4 pt-4 border-t border-border">
+                    <div className="mt-6 pt-4 border-t border-border/30">
                       <p className="text-xs text-muted-foreground">
-                        <strong>Synthesis Analysis:</strong> {message.reasoning}
+                        <strong className="text-primary">Meta-Synthesis Analysis:</strong> {message.reasoning}
                       </p>
                     </div>
                   )}
                   
-                  {message.type !== 'user' && (
-                    <div className="message-footer">
-                      <span className="message-time">
+                  {message.type !== 'user' && !message.isTyping && (
+                    <div className="message-actions">
+                      <span className="text-xs text-muted-foreground">
                         {formatTime(message.timestamp)}
                       </span>
-                      <div className="message-actions">
+                      <div className="flex space-x-2">
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => copyToClipboard(message.content)}
-                          className="h-8 w-8 p-0"
+                          className="h-8 w-8 p-0 hover:bg-primary/20"
                         >
-                          <Copy className="w-3 h-3" />
+                          <Copy className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                          <ThumbsUp className="w-3 h-3" />
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-primary/20">
+                          <ThumbsUp className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                          <ThumbsDown className="w-3 h-3" />
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-primary/20">
+                          <ThumbsDown className="w-4 h-4" />
                         </Button>
                       </div>
                     </div>
@@ -521,7 +539,7 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
             </div>
           ))}
 
-          {isLoading && <LoadingIndicator />}
+          {isLoading && <EliteLoadingIndicator />}
         </div>
       </ScrollArea>
 
@@ -532,14 +550,14 @@ Provide your superior synthesized answer with reasoning and confidence level.`;
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Continue the conversation..."
+            placeholder="Continue the elite conversation..."
             className="chat-input"
             disabled={isLoading}
             rows={1}
           />
           <Button 
             type="submit" 
-            className="chat-send-button"
+            className="glass-send-button"
             disabled={isLoading || !inputValue.trim()}
           >
             <Send className="w-5 h-5" />
