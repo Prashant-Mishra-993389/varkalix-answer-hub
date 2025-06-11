@@ -1,5 +1,10 @@
 
 import React, { useState, useRef, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 
 interface Message {
@@ -10,7 +15,6 @@ interface Message {
   confidence?: number;
   timestamp: Date;
   reasoning?: string;
-  aiIndex?: number;
 }
 
 interface AIResponse {
@@ -23,20 +27,17 @@ const AI_MODELS = [
   { 
     id: 'microsoft/phi-4-reasoning-plus:free', 
     name: 'Phi-4', 
-    icon: 'fas fa-brain',
-    index: 1
+    icon: 'fas fa-brain'
   },
   { 
     id: 'mistralai/mistral-small-3.1-24b-instruct:free', 
     name: 'Mistral', 
-    icon: 'fas fa-bolt',
-    index: 2
+    icon: 'fas fa-bolt'
   },
   { 
     id: 'deepseek/deepseek-r1-0528:free', 
     name: 'DeepSeek', 
-    icon: 'fas fa-search',
-    index: 3
+    icon: 'fas fa-search'
   }
 ];
 
@@ -52,13 +53,18 @@ const ChatInterface = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const chatWindowRef = useRef<HTMLDivElement>(null);
+  const [isStarted, setIsStarted] = useState(false);
+  const [typingText, setTypingText] = useState('');
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { toast } = useToast();
 
   const scrollToBottom = () => {
-    if (chatWindowRef.current) {
-      chatWindowRef.current.scrollTop = chatWindowRef.current.scrollHeight;
+    if (scrollAreaRef.current) {
+      const scrollContainer = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
+      if (scrollContainer) {
+        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      }
     }
   };
 
@@ -130,7 +136,7 @@ CRITICAL INSTRUCTIONS:
 
 Your response should be structured as:
 1. Your comprehensive synthesized answer (original and superior)
-2. DETAILED ANALYSIS: [Provide complete reasoning for your synthesis]
+2. Detailed analysis of how you combined the insights
 3. Confidence level (85-99)
 
 Remember: Create an ORIGINAL response that demonstrates superior understanding, not just a summary.`;
@@ -146,10 +152,10 @@ ${resp.response}
 
 Please provide:
 1. Your superior synthesized answer (comprehensive and original)
-2. DETAILED ANALYSIS: Complete reasoning for your synthesis methodology
+2. Detailed reasoning for your synthesis methodology
 3. Confidence level (85-99)
 
-Ensure your response includes full analysis without truncation.`;
+Ensure your response is complete and provides full analysis without truncation.`;
 
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -171,7 +177,7 @@ Ensure your response includes full analysis without truncation.`;
               content: userPrompt
             }
           ],
-          max_tokens: 2500,
+          max_tokens: 2000,
           temperature: 0.3
         })
       });
@@ -183,24 +189,21 @@ Ensure your response includes full analysis without truncation.`;
       const data = await response.json();
       const fullResponse = data.choices[0]?.message?.content || 'Unable to generate aggregated response';
       
-      // Parse the response to extract main answer and analysis
-      const analysisMatch = fullResponse.match(/DETAILED ANALYSIS[\s\S]*?(?=confidence|\d+%|$)/i);
       const confidenceMatch = fullResponse.match(/confidence[:\s]*(\d+)/i);
-      
-      const reasoning = analysisMatch ? 
-        analysisMatch[0].replace(/DETAILED ANALYSIS[:\s]*/i, '').trim() : 
-        'Comprehensive synthesis of multiple AI responses with enhanced accuracy and detailed reasoning.';
-      
       const confidence = confidenceMatch ? parseInt(confidenceMatch[1]) : 90;
       
+      // Better parsing for reasoning
+      const reasoningMatch = fullResponse.match(/reasoning|analysis|methodology[\s\S]*?(?=confidence|\d+%|$)/i);
+      const reasoning = reasoningMatch ? reasoningMatch[0].replace(/reasoning|analysis|methodology[:\s]*/i, '').trim() : 'Advanced synthesis of all provided responses with enhanced accuracy';
+      
       const mainAnswer = fullResponse
-        .replace(/DETAILED ANALYSIS[\s\S]*$/i, '')
         .replace(/confidence[:\s]*\d+%?/i, '')
+        .replace(/reasoning|analysis|methodology[\s\S]*$/i, '')
         .trim();
 
       return {
         response: mainAnswer || fullResponse,
-        reasoning: reasoning,
+        reasoning: reasoning.substring(0, 300) + (reasoning.length > 300 ? '...' : ''),
         confidence: Math.min(99, Math.max(85, confidence))
       };
     } catch (error) {
@@ -211,8 +214,8 @@ Ensure your response includes full analysis without truncation.`;
       );
       
       return {
-        response: `After comprehensive analysis: ${bestResponse.response}`,
-        reasoning: 'Fallback analysis - selected highest confidence response with additional synthesis',
+        response: `After comprehensive analysis of all responses: ${bestResponse.response}`,
+        reasoning: 'Fallback analysis used - selected highest confidence response with additional context',
         confidence: Math.min(bestResponse.confidence + 10, 95)
       };
     }
@@ -232,6 +235,7 @@ Ensure your response includes full analysis without truncation.`;
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
+    setIsStarted(true);
 
     try {
       // Call all three AI models simultaneously
@@ -244,34 +248,40 @@ Ensure your response includes full analysis without truncation.`;
         confidence: result.confidence
       }));
 
-      // Add AI responses immediately after all complete
-      const aiMessages: Message[] = aiResponses.map((aiResponse, index) => ({
-        id: `ai-${aiResponse.model}-${Date.now()}`,
-        type: 'ai',
-        content: aiResponse.response,
-        aiModel: aiResponse.model,
-        confidence: aiResponse.confidence,
-        timestamp: new Date(),
-        aiIndex: index + 1
-      }));
+      // Add AI responses with staggered animation
+      for (let i = 0; i < aiResponses.length; i++) {
+        const aiResponse = aiResponses[i];
+        const aiMessage: Message = {
+          id: `ai-${aiResponse.model}-${Date.now()}`,
+          type: 'ai',
+          content: aiResponse.response,
+          aiModel: aiResponse.model,
+          confidence: aiResponse.confidence,
+          timestamp: new Date()
+        };
 
-      setMessages(prev => [...prev, ...aiMessages]);
+        setTimeout(() => {
+          setMessages(prev => [...prev, aiMessage]);
+        }, i * 800);
+      }
 
-      // Call aggregator AI
-      const aggregatedResult = await callAggregatorAI(userMessage.content, aiResponses);
+      // Call aggregator AI after all responses are ready
+      setTimeout(async () => {
+        const aggregatedResult = await callAggregatorAI(userMessage.content, aiResponses);
 
-      const aggregatorMessage: Message = {
-        id: `aggregator-${Date.now()}`,
-        type: 'aggregator',
-        content: aggregatedResult.response,
-        aiModel: AGGREGATOR_MODEL.name,
-        confidence: aggregatedResult.confidence,
-        reasoning: aggregatedResult.reasoning,
-        timestamp: new Date()
-      };
+        const aggregatorMessage: Message = {
+          id: `aggregator-${Date.now()}`,
+          type: 'aggregator',
+          content: aggregatedResult.response,
+          aiModel: AGGREGATOR_MODEL.name,
+          confidence: aggregatedResult.confidence,
+          reasoning: aggregatedResult.reasoning,
+          timestamp: new Date()
+        };
 
-      setMessages(prev => [...prev, aggregatorMessage]);
-      setIsLoading(false);
+        setMessages(prev => [...prev, aggregatorMessage]);
+        setIsLoading(false);
+      }, 3000);
 
     } catch (error) {
       console.error('Error in chat submission:', error);
@@ -291,6 +301,14 @@ Ensure your response includes full analysis without truncation.`;
     }
   };
 
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied!",
+      description: "Response copied to clipboard",
+    });
+  };
+
   const formatTime = (date: Date) => {
     return date.toLocaleTimeString('en-US', { 
       hour: '2-digit', 
@@ -299,116 +317,296 @@ Ensure your response includes full analysis without truncation.`;
     });
   };
 
-  const BackgroundParticles = () => {
-    const particles = Array.from({ length: 20 }, (_, i) => (
-      <div
-        key={i}
-        className="particle"
-        style={{
-          left: `${Math.random() * 100}%`,
-          animationDelay: `${Math.random() * 10}s`,
-          animationDuration: `${8 + Math.random() * 6}s`
-        }}
-      />
-    ));
-
-    return <div className="background-particles">{particles}</div>;
+  const getAIAvatar = (model?: string) => {
+    const aiModel = AI_MODELS.find(m => m.name === model) || AGGREGATOR_MODEL;
+    return (
+      <Avatar className="h-10 w-10 border border-white/20">
+        <AvatarFallback className="bg-gradient-to-br from-primary/20 to-accent/20 text-primary">
+          <i className={`${aiModel.icon} text-sm`}></i>
+        </AvatarFallback>
+      </Avatar>
+    );
   };
 
+  const AnimatedBackground = () => (
+    <div className="animated-bg">
+      <div className="floating-particle particle-1"></div>
+      <div className="floating-particle particle-2"></div>
+      <div className="floating-particle particle-3"></div>
+    </div>
+  );
+
   const LoadingIndicator = () => (
-    <div className="loading-indicator">
-      <div className="loading-dots">
-        <div className="loading-dot"></div>
-        <div className="loading-dot"></div>
-        <div className="loading-dot"></div>
+    <div className="flex items-center space-x-4 p-6">
+      <Avatar className="h-10 w-10 border border-primary/30">
+        <AvatarFallback className="bg-gradient-to-br from-primary/20 to-accent/20 text-primary">
+          <i className="fas fa-cog fa-spin text-sm"></i>
+        </AvatarFallback>
+      </Avatar>
+      <div className="message-bubble">
+        <div className="flex items-center space-x-3">
+          <span className="text-sm font-medium text-muted-foreground">
+            Processing with all AI models...
+          </span>
+          <div className="loading-dots">
+            <div className="loading-dot"></div>
+            <div className="loading-dot"></div>
+            <div className="loading-dot"></div>
+          </div>
+        </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen">
-      <BackgroundParticles />
+    <div className="flex flex-col h-screen bg-background font-inter relative overflow-hidden">
+      <AnimatedBackground />
       
-      {/* Header */}
-      <header className="app-header">
-        <div className="logo">Varkalix AI</div>
-        <nav className="nav-links">
-          <a href="#" className="nav-link">About</a>
-          <a href="#" className="nav-link">Contact</a>
-          <a href="#" className="nav-link">Settings</a>
-        </nav>
-      </header>
+      {/* Professional Navigation */}
+      <nav className="flex items-center justify-between p-6 glass border-b border-white/10 backdrop-blur-xl relative z-10">
+        <div className="flex items-center space-x-8">
+          <div className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            Varkalix AI
+          </div>
+          <div className="hidden md:flex items-center space-x-6">
+            <a href="#" className="nav-link">About</a>
+            <a href="#" className="nav-link">Features</a>
+            <a href="#" className="nav-link">How It Works</a>
+            <a href="#" className="nav-link">Blog</a>
+            <a href="#" className="nav-link">Plans</a>
+          </div>
+        </div>
+        <div className="flex items-center space-x-4">
+          <Button variant="ghost" size="sm">
+            <i className="fas fa-user mr-2"></i>
+            Sign In
+          </Button>
+          <Button size="sm" className="bg-gradient-to-r from-primary to-accent">
+            Get Started
+          </Button>
+        </div>
+      </nav>
 
-      {/* Chat Window */}
-      <div className="chat-window" ref={chatWindowRef}>
-        <div className="max-w-4xl mx-auto">
-          {messages.map((message) => (
-            <div key={message.id}>
-              {message.type === 'user' ? (
-                <div className="user-message">
-                  <div>{message.content}</div>
-                  <div className="timestamp">{formatTime(message.timestamp)}</div>
-                </div>
-              ) : message.type === 'aggregator' ? (
-                <div className="final-answer">
-                  <div style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px' }}>
-                    Final Answer
-                  </div>
-                  <div>{message.content}</div>
-                  {message.reasoning && (
-                    <div style={{ marginTop: '12px', padding: '8px', backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
-                      <strong>Analysis:</strong> {message.reasoning}
+      <div className="flex-1 flex flex-col min-h-0 relative z-10">
+        {!isStarted ? (
+          <div className="hero-section">
+            <div className={`logo-container text-center ${isStarted ? 'logo-slide-up' : ''}`}>
+              <h1 className="text-6xl md:text-8xl font-bold mb-6 bg-gradient-to-r from-white via-primary to-accent bg-clip-text text-transparent">
+                Varkalix AI
+              </h1>
+              <p className="text-2xl md:text-3xl text-muted-foreground mb-8 font-light">
+                Multi-LLM AI powered by Phi-4, Mistral & DeepSeek
+              </p>
+              <p className="text-lg text-muted-foreground/80 mb-12 max-w-2xl mx-auto">
+                Get intelligent responses from multiple AI models with advanced synthesis
+              </p>
+            </div>
+
+            {/* Premium Input Area */}
+            <div className="w-full max-w-4xl mx-auto px-6">
+              <form onSubmit={handleSubmit} className="relative">
+                <div className="glass rounded-3xl p-2 border border-white/20">
+                  <div className="flex items-center space-x-4">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-2xl"
+                    >
+                      <i className="fas fa-plus mr-2"></i>
+                      Add
+                    </Button>
+                    
+                    <Textarea
+                      ref={textareaRef}
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder="Ask anything - three AI models will collaborate to give you the best answer..."
+                      className="flex-1 bg-transparent border-none resize-none focus:ring-0 text-lg placeholder:text-muted-foreground/70"
+                      disabled={isLoading}
+                      rows={1}
+                    />
+
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="rounded-2xl"
+                      >
+                        <i className="fas fa-image"></i>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="rounded-2xl"
+                      >
+                        <i className="fas fa-ellipsis-h"></i>
+                      </Button>
+                      <Button 
+                        type="submit" 
+                        className="rounded-2xl bg-gradient-to-r from-primary to-accent hover:scale-105 transition-all duration-200"
+                        disabled={isLoading || !inputValue.trim()}
+                      >
+                        <i className="fas fa-paper-plane mr-2"></i>
+                        Generate
+                      </Button>
                     </div>
-                  )}
-                  <div className="confidence-level">
-                    Confidence: {message.confidence}%
                   </div>
-                  <div className="timestamp">{formatTime(message.timestamp)}</div>
                 </div>
-              ) : (
-                <div className={`ai-response ai-${message.aiIndex}`}>
-                  <div className="ai-avatar">
-                    <i className={AI_MODELS.find(m => m.name === message.aiModel)?.icon || 'fas fa-robot'}></i>
-                  </div>
-                  <div>
-                    <div className="ai-label">AI {message.aiIndex} Response</div>
-                    <div className="ai-message-bubble">
-                      <div>{message.content}</div>
-                      <div className="timestamp">
-                        {formatTime(message.timestamp)} • Confidence: {message.confidence}%
+              </form>
+
+              {/* Feature Badges */}
+              <div className="flex flex-wrap justify-center gap-3 mt-8">
+                <Badge variant="outline" className="glass border-white/20">
+                  <i className="fas fa-tachometer-alt mr-2"></i>
+                  Speed Performance
+                </Badge>
+                <Badge variant="outline" className="glass border-white/20">
+                  <i className="fas fa-shield-alt mr-2"></i>
+                  User Confidentiality
+                </Badge>
+                <Badge variant="outline" className="glass border-white/20">
+                  <i className="fas fa-image mr-2"></i>
+                  Image Generation
+                </Badge>
+                <Badge variant="outline" className="glass border-white/20">
+                  <i className="fas fa-book mr-2"></i>
+                  Documentation
+                </Badge>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Chat Header */}
+            <div className="flex items-center justify-between p-4 glass border-b border-white/10">
+              <div className="text-lg font-semibold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                Varkalix AI Chat
+              </div>
+              <Badge variant="outline" className="glass">
+                4 AI Models Active
+              </Badge>
+            </div>
+
+            {/* Chat Area */}
+            <ScrollArea className="flex-1 chat-container" ref={scrollAreaRef}>
+              <div className="p-6 space-y-6">
+                {messages.map((message) => (
+                  <div
+                    key={message.id}
+                    className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'} items-end space-x-3 group`}
+                  >
+                    {message.type !== 'user' && getAIAvatar(message.aiModel)}
+                    
+                    <div className={`flex flex-col ${message.type === 'user' ? 'items-end' : 'items-start'} max-w-4xl`}>
+                      {message.type !== 'user' && (
+                        <div className="flex items-center space-x-3 mb-2">
+                          <span className="text-sm font-semibold text-foreground">
+                            {message.type === 'aggregator' ? '🎯 Final Synthesized Answer' : `${message.aiModel} Response`}
+                          </span>
+                          {message.confidence && (
+                            <Badge variant="outline" className="text-xs">
+                              {message.confidence}% confidence
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+                      
+                      <div className={`message-bubble ${
+                        message.type === 'user' ? 'user-message' : 
+                        message.type === 'aggregator' ? 'aggregator-message' : 'ai-message'
+                      } relative group-hover:shadow-lg transition-all duration-300`}>
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                        
+                        {message.reasoning && (
+                          <div className="mt-3 pt-3 border-t border-white/10">
+                            <p className="text-xs text-muted-foreground italic">
+                              <strong>Analysis:</strong> {message.reasoning}
+                            </p>
+                          </div>
+                        )}
+                        
+                        {message.type !== 'user' && (
+                          <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/10">
+                            <span className="text-xs text-muted-foreground">
+                              {formatTime(message.timestamp)}
+                            </span>
+                            <div className="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => copyToClipboard(message.content)}
+                                className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+                              >
+                                <i className="fas fa-copy text-xs"></i>
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+                              >
+                                <i className="fas fa-thumbs-up text-xs"></i>
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+                              >
+                                <i className="fas fa-thumbs-down text-xs"></i>
+                              </Button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
+
+                    {message.type === 'user' && (
+                      <Avatar className="h-10 w-10 border border-primary/30">
+                        <AvatarFallback className="bg-gradient-to-br from-primary/20 to-accent/20 text-primary font-bold">
+                          <i className="fas fa-user text-sm"></i>
+                        </AvatarFallback>
+                      </Avatar>
+                    )}
+                  </div>
+                ))}
+
+                {isLoading && <LoadingIndicator />}
+              </div>
+            </ScrollArea>
+
+            {/* Chat Input */}
+            <div className="p-6 glass border-t border-white/10">
+              <form onSubmit={handleSubmit} className="flex space-x-4 items-end max-w-4xl mx-auto">
+                <div className="flex-1 relative">
+                  <Textarea
+                    ref={textareaRef}
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Continue the conversation..."
+                    className="premium-input resize-none min-h-[60px] max-h-[200px] pr-12"
+                    disabled={isLoading}
+                    rows={1}
+                  />
+                  <div className="absolute right-4 bottom-4 text-xs text-muted-foreground">
+                    {inputValue.length}/2000
                   </div>
                 </div>
-              )}
+                <Button 
+                  type="submit" 
+                  size="lg"
+                  className="rounded-2xl w-14 h-14 bg-gradient-to-r from-primary to-accent hover:scale-105 transition-all duration-200"
+                  disabled={isLoading || !inputValue.trim()}
+                >
+                  <i className="fas fa-paper-plane"></i>
+                </Button>
+              </form>
             </div>
-          ))}
-
-          {isLoading && <LoadingIndicator />}
-        </div>
-      </div>
-
-      {/* Input Area */}
-      <div className="input-area">
-        <form onSubmit={handleSubmit} className="flex items-center gap-10px w-full">
-          <textarea
-            ref={textareaRef}
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Type your prompt here..."
-            className="input-field"
-            disabled={isLoading}
-            rows={1}
-          />
-          <button 
-            type="submit" 
-            className="send-button"
-            disabled={isLoading || !inputValue.trim()}
-          >
-            <i className="fas fa-paper-plane"></i>
-          </button>
-        </form>
+          </>
+        )}
       </div>
     </div>
   );
