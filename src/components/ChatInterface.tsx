@@ -78,7 +78,8 @@ const ChatInterface = () => {
   };
 
   useEffect(() => {
-    scrollToBottom();
+    const timer = setTimeout(scrollToBottom, 100);
+    return () => clearTimeout(timer);
   }, [messages]);
 
   const typewriterEffect = (text: string, messageId: string, responseIndex: number, callback: () => void) => {
@@ -97,11 +98,13 @@ const ChatInterface = () => {
           return msg;
         }));
         index++;
+        // Auto-scroll during typing
+        scrollToBottom();
       } else {
         clearInterval(typeInterval);
         callback();
       }
-    }, 15);
+    }, 25);
   };
 
   const callAI = async (prompt: string, model: string): Promise<{ response: string; confidence: number }> => {
@@ -119,14 +122,14 @@ const ChatInterface = () => {
           messages: [
             {
               role: 'system',
-              content: 'You are an elite AI expert. Provide comprehensive, insightful responses. Be concise but thorough. End with confidence level 85-98.'
+              content: 'You are an elite AI expert. Provide concise, insightful responses in 2-3 sentences maximum. Be direct and helpful.'
             },
             {
               role: 'user',
               content: prompt
             }
           ],
-          max_tokens: 800,
+          max_tokens: 400,
           temperature: 0.7
         })
       });
@@ -156,14 +159,14 @@ const ChatInterface = () => {
 
   const callMetaAggregator = async (prompt: string, aiResponses: AIResponse[]): Promise<{ response: string; reasoning: string; confidence: number }> => {
     try {
-      const systemPrompt = `You are Varkalix Meta-Intelligence. Synthesize the best elements from multiple AI responses into a superior, comprehensive answer. Provide reasoning for your synthesis and confidence 90-99.`;
+      const systemPrompt = `You are Varkalix Meta-Intelligence. Synthesize the best elements from multiple AI responses into a superior answer in 3-4 sentences maximum. Be concise and impactful.`;
 
       const userPrompt = `Query: ${prompt}
 
 AI Responses:
 ${aiResponses.map((resp, idx) => `${AI_MODELS[idx].name}: ${resp.response}`).join('\n\n')}
 
-Create your superior meta-synthesis with reasoning.`;
+Create your superior meta-synthesis.`;
 
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -179,7 +182,7 @@ Create your superior meta-synthesis with reasoning.`;
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userPrompt }
           ],
-          max_tokens: 1200,
+          max_tokens: 600,
           temperature: 0.3
         })
       });
@@ -194,7 +197,7 @@ Create your superior meta-synthesis with reasoning.`;
       
       return {
         response: fullResponse.replace(/confidence[:\s]*\d+%?/i, '').trim(),
-        reasoning: 'Advanced multi-model synthesis with enhanced reasoning',
+        reasoning: 'Multi-model synthesis with enhanced reasoning',
         confidence: Math.min(99, Math.max(90, confidence))
       };
     } catch (error) {
@@ -249,7 +252,7 @@ Create your superior meta-synthesis with reasoning.`;
       setMessages(prev => [...prev, aiGroupMessage]);
 
       // Call all AI models in parallel for faster response
-      const aiPromises = AI_MODELS.map(model => callAI(userMessage.content, model.id));
+      const aiPromises = AI_MODELS.map(model => callAI(userMessage.content as string, model.id));
       const results = await Promise.all(aiPromises);
 
       // Update AI responses with typewriter effect
@@ -265,7 +268,7 @@ Create your superior meta-synthesis with reasoning.`;
               return msg;
             }));
           });
-        }, index * 200);
+        }, index * 100);
       });
 
       // Call meta-aggregator after a brief delay
@@ -278,7 +281,7 @@ Create your superior meta-synthesis with reasoning.`;
           color: AI_MODELS[index].color
         }));
 
-        const aggregatedResult = await callMetaAggregator(userMessage.content, finalAIResponses);
+        const aggregatedResult = await callMetaAggregator(userMessage.content as string, finalAIResponses);
         
         const aggregatorMessage: Message = {
           id: `aggregator-${Date.now()}`,
@@ -291,7 +294,7 @@ Create your superior meta-synthesis with reasoning.`;
 
         setMessages(prev => [...prev, aggregatorMessage]);
         setIsLoading(false);
-      }, 1500);
+      }, 800);
 
     } catch (error) {
       console.error('Processing error:', error);
@@ -361,7 +364,7 @@ Create your superior meta-synthesis with reasoning.`;
                 <ArrowUp className="w-7 h-7" />
               </Button>
             </form>
-            <div className="text-center mt-6 text-lg text-gray-600 font-medium">
+            <div className="text-center mt-6 text-lg text-gray-400 font-medium">
               Powered by Phi-4, Mistral, DeepSeek + Llama Meta-Synthesis
             </div>
           </div>
@@ -377,7 +380,7 @@ Create your superior meta-synthesis with reasoning.`;
       <div className="chat-header relative z-10">
         <div className={`transition-all duration-1200 ${isStarted ? 'logo-slide-up' : ''}`}>
           <h1 className="text-4xl font-black" style={{
-            background: 'linear-gradient(140deg, #333, #7c65a1)',
+            background: 'linear-gradient(140deg, #fff, #7c65a1)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text'
@@ -428,12 +431,12 @@ Create your superior meta-synthesis with reasoning.`;
                           <div className="ai-response-text">
                             {aiResponse.response || '...'}
                           </div>
-                          <div className="flex justify-end space-x-2 mt-4 pt-3 border-t border-gray-200/50">
+                          <div className="flex justify-end space-x-2 mt-4 pt-3 border-t border-gray-600/30">
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => copyToClipboard(aiResponse.response)}
-                              className="h-8 w-8 p-0"
+                              className="h-8 w-8 p-0 hover:bg-gray-700/50"
                             >
                               <Copy className="w-4 h-4" />
                             </Button>
@@ -451,34 +454,54 @@ Create your superior meta-synthesis with reasoning.`;
                 <div key={message.id} className="ai-responses-container zoom-in">
                   <div className="aggregator-response">
                     <div className="aggregator-header">
-                      <div className="flex items-center space-x-3">
-                        <Target className="w-6 h-6" style={{ color: AGGREGATOR_MODEL.color }} />
-                        <span className="aggregator-title">🎯 Elite Meta-Synthesis</span>
+                      <div className="flex items-center space-x-4">
+                        <div className="aggregator-icon">
+                          <Target className="w-7 h-7" style={{ color: AGGREGATOR_MODEL.color }} />
+                        </div>
+                        <div>
+                          <span className="aggregator-title">🎯 Elite Meta-Synthesis</span>
+                          <p className="aggregator-subtitle">Advanced Multi-Model Analysis</p>
+                        </div>
                       </div>
                       {message.confidence && (
-                        <Badge className="confidence-badge text-base px-4 py-2">
-                          {message.confidence}% confidence
-                        </Badge>
+                        <div className="flex items-center space-x-3">
+                          <Badge className="confidence-badge-large">
+                            {message.confidence}% confidence
+                          </Badge>
+                          <div className="confidence-meter">
+                            <div 
+                              className="confidence-fill" 
+                              style={{ width: `${message.confidence}%` }}
+                            ></div>
+                          </div>
+                        </div>
                       )}
                     </div>
                     <div className="aggregator-text">
                       {message.content as string}
                     </div>
                     {message.reasoning && (
-                      <div className="mt-6 pt-4 border-t border-gray-200/50">
-                        <p className="text-sm text-gray-600 font-medium">
-                          <strong>Analysis:</strong> {message.reasoning}
-                        </p>
+                      <div className="aggregator-reasoning">
+                        <div className="reasoning-label">
+                          <Brain className="w-4 h-4 mr-2" />
+                          Analysis Framework
+                        </div>
+                        <p className="reasoning-text">{message.reasoning}</p>
                       </div>
                     )}
-                    <div className="flex justify-end space-x-2 mt-6 pt-4 border-t border-gray-200/50">
+                    <div className="aggregator-actions">
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => copyToClipboard(message.content as string)}
-                        className="h-8 w-8 p-0"
+                        className="action-button"
                       >
-                        <Copy className="w-4 h-4" />
+                        <Copy className="w-4 h-4 mr-2" />
+                        Copy
+                      </Button>
+                      <Button variant="ghost" size="sm" className="action-button">
+                        <ThumbsUp className="w-4 h-4 mr-2" />
+                        Like
                       </Button>
                     </div>
                   </div>
@@ -494,16 +517,11 @@ Create your superior meta-synthesis with reasoning.`;
               <div className="loading-content">
                 <div className="loading-spinner"></div>
                 <div>
-                  <div className="text-2xl font-bold mb-3" style={{
-                    background: 'linear-gradient(140deg, #333, #7c65a1)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text'
-                  }}>
+                  <div className="loading-title">
                     <Sparkles className="w-6 h-6 inline mr-2" />
                     Elite AI Processing
                   </div>
-                  <div className="text-lg text-gray-600 font-medium">
+                  <div className="loading-subtitle">
                     Parallel analysis across multiple systems
                   </div>
                 </div>
