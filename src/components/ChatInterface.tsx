@@ -78,9 +78,11 @@ const ChatInterface = () => {
   };
 
   useEffect(() => {
-    const timer = setTimeout(scrollToBottom, 100);
-    return () => clearTimeout(timer);
-  }, [messages]);
+    if (!isLoading) {
+      const timer = setTimeout(scrollToBottom, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [messages, isLoading]);
 
   const typewriterEffect = (text: string, messageId: string, responseIndex: number, callback: () => void) => {
     let currentText = '';
@@ -98,17 +100,39 @@ const ChatInterface = () => {
           return msg;
         }));
         index++;
-        // Auto-scroll during typing
-        scrollToBottom();
       } else {
         clearInterval(typeInterval);
         callback();
       }
-    }, 25);
+    }, 15);
+  };
+
+  const filterPhiResponse = (response: string): string => {
+    // Remove reasoning patterns from Phi-4 responses
+    const reasoningPatterns = [
+      /^.*?(?:The user|User|I need to|I should|Let me|I'll|I will).*?(?:\.|:)\s*/i,
+      /^.*?(?:reasoning|analysis|thinking|approach).*?:\s*/i,
+      /^.*?(?:step by step|first|initially|to answer).*?[:.]\s*/i,
+      /^\s*(?:Here's|This is|The answer is|My response is).*?[:.]\s*/i
+    ];
+    
+    let cleanResponse = response;
+    reasoningPatterns.forEach(pattern => {
+      cleanResponse = cleanResponse.replace(pattern, '');
+    });
+    
+    return cleanResponse.trim();
   };
 
   const callAI = async (prompt: string, model: string): Promise<{ response: string; confidence: number }> => {
     try {
+      let systemPrompt = 'You are an elite AI expert. Provide concise, insightful responses in 2-3 sentences maximum. Be direct and helpful.';
+      
+      // Special handling for Phi-4 to suppress reasoning output
+      if (model.includes('phi-4')) {
+        systemPrompt = 'You are an expert AI. Think through the problem carefully but only output your final answer directly to the user. Do not show your reasoning process or internal thoughts. Provide only the clear, helpful answer in 2-3 sentences maximum.';
+      }
+
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -122,7 +146,7 @@ const ChatInterface = () => {
           messages: [
             {
               role: 'system',
-              content: 'You are an elite AI expert. Provide concise, insightful responses in 2-3 sentences maximum. Be direct and helpful.'
+              content: systemPrompt
             },
             {
               role: 'user',
@@ -139,7 +163,12 @@ const ChatInterface = () => {
       }
 
       const data = await response.json();
-      const aiResponse = data.choices[0]?.message?.content || 'Unable to process request';
+      let aiResponse = data.choices[0]?.message?.content || 'Unable to process request';
+      
+      // Filter Phi-4 response if needed
+      if (model.includes('phi-4')) {
+        aiResponse = filterPhiResponse(aiResponse);
+      }
       
       const confidenceMatch = aiResponse.match(/confidence[:\s]*(\d+)/i);
       const confidence = confidenceMatch ? parseInt(confidenceMatch[1]) : Math.floor(Math.random() * 14) + 85;
@@ -268,7 +297,7 @@ Create your superior meta-synthesis.`;
               return msg;
             }));
           });
-        }, index * 100);
+        }, index * 50);
       });
 
       // Call meta-aggregator after a brief delay
@@ -294,7 +323,7 @@ Create your superior meta-synthesis.`;
 
         setMessages(prev => [...prev, aggregatorMessage]);
         setIsLoading(false);
-      }, 800);
+      }, 500);
 
     } catch (error) {
       console.error('Processing error:', error);
@@ -419,7 +448,7 @@ Create your superior meta-synthesis.`;
                         <div key={index} className="ai-response-card">
                           <div className="ai-response-header">
                             <div className="flex items-center space-x-3">
-                              <IconComponent className="w-5 h-5" style={{ color: aiResponse.color }} />
+                              <IconComponent className="w-5 h-5" color={aiResponse.color} />
                               <span className="ai-model-name">{aiResponse.model}</span>
                             </div>
                             {aiResponse.confidence > 0 && (
@@ -456,7 +485,7 @@ Create your superior meta-synthesis.`;
                     <div className="aggregator-header">
                       <div className="flex items-center space-x-4">
                         <div className="aggregator-icon">
-                          <Target className="w-7 h-7" style={{ color: AGGREGATOR_MODEL.color }} />
+                          <Target className="w-7 h-7" color={AGGREGATOR_MODEL.color} />
                         </div>
                         <div>
                           <span className="aggregator-title">🎯 Elite Meta-Synthesis</span>
