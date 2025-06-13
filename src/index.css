@@ -48,7 +48,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: "Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: "Eomanist Book", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     overflow-x: hidden;
     background: linear-gradient(180deg, #ffffff1a, #0003 58%), linear-gradient(140deg, #fff, #7c65a1);
@@ -127,43 +127,50 @@
   }
 
   .chat-container {
-    @apply flex-1 overflow-y-auto px-8 py-12 space-y-12 pt-32 pb-40;
+    @apply flex-1 px-8 py-12 pt-32 pb-40;
     min-height: 100vh;
+    max-height: 100vh;
+    overflow-y: auto;
+    scroll-behavior: smooth;
   }
 
-  .message-group {
-    @apply flex items-start space-x-6 max-w-6xl mx-auto;
-  }
-
+  /* User Message Layout */
   .user-message-group {
-    @apply flex-row-reverse space-x-reverse;
+    @apply flex justify-end mb-8 max-w-6xl mx-auto;
   }
 
-  .message-avatar {
-    @apply w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-bold flex-shrink-0 border-2;
+  .user-message-content {
+    @apply max-w-2xl;
   }
 
-  .user-avatar {
-    @apply text-white border-primary;
-    background: linear-gradient(140deg, #7c65a1, #a855f7);
-    box-shadow: 0 8px 32px rgba(124, 101, 161, 0.4);
+  .user-message-bubble {
+    @apply rounded-3xl p-8 shadow-2xl;
+    background: linear-gradient(140deg, rgba(124, 101, 161, 0.9), rgba(168, 85, 247, 0.9));
+    color: white;
+    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.3);
   }
 
-  .ai-avatar {
-    @apply text-white border-gray-300;
-    background: linear-gradient(140deg, #6b7280, #9ca3af);
-    box-shadow: 0 8px 32px rgba(107, 114, 128, 0.3);
+  /* AI Responses Grid Layout */
+  .ai-responses-container {
+    @apply max-w-7xl mx-auto mb-12;
   }
 
-  .message-content {
-    @apply flex-1 min-w-0;
+  .ai-responses-grid {
+    @apply grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8;
   }
 
-  .message-header {
-    @apply flex items-center space-x-4 mb-4;
+  .ai-response-card {
+    @apply rounded-3xl p-6 backdrop-blur-xl border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+    border-color: rgba(124, 101, 161, 0.2);
+    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.15);
   }
 
-  .message-label {
+  .ai-response-header {
+    @apply flex items-center justify-between mb-4 pb-3 border-b border-gray-200/50;
+  }
+
+  .ai-model-name {
     @apply text-lg font-bold;
     background: linear-gradient(140deg, #333, #7c65a1);
     -webkit-background-clip: text;
@@ -178,30 +185,32 @@
     color: #7c65a1;
   }
 
-  .message-bubble {
-    @apply rounded-3xl p-8 shadow-2xl backdrop-blur-xl;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
-    border: 2px solid rgba(255, 255, 255, 0.3);
+  .ai-response-text {
+    @apply text-base leading-relaxed font-medium text-gray-700;
   }
 
-  .user-bubble {
-    background: linear-gradient(140deg, rgba(124, 101, 161, 0.9), rgba(168, 85, 247, 0.9));
-    @apply text-white border-transparent;
-    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.3);
-  }
-
-  .aggregator-bubble {
+  /* Meta-Aggregator Response */
+  .aggregator-response {
+    @apply rounded-3xl p-8 backdrop-blur-xl border-2 shadow-2xl;
     background: linear-gradient(140deg, rgba(124, 101, 161, 0.1), rgba(168, 85, 247, 0.1));
-    border: 2px solid rgba(124, 101, 161, 0.3);
+    border-color: rgba(124, 101, 161, 0.3);
     box-shadow: 0 20px 60px rgba(124, 101, 161, 0.2);
   }
 
-  .message-text {
-    @apply text-lg leading-relaxed font-medium;
+  .aggregator-header {
+    @apply flex items-center justify-between mb-6 pb-4 border-b border-gray-200/50;
   }
 
-  .message-actions {
-    @apply flex items-center space-x-3 mt-6 pt-6 border-t border-gray-200/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300;
+  .aggregator-title {
+    @apply text-2xl font-black;
+    background: linear-gradient(140deg, #333, #7c65a1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .aggregator-text {
+    @apply text-lg leading-relaxed font-medium text-gray-700;
   }
 
   /* Premium Loading Animation */
@@ -267,7 +276,7 @@
     transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* Premium Floating Elements */
+  /* Floating Elements */
   .floating-orb {
     position: absolute;
     border-radius: 50%;
@@ -395,15 +404,15 @@
     @apply text-2xl;
   }
   
-  .message-group {
-    @apply space-x-4;
+  .ai-responses-grid {
+    @apply grid-cols-1 gap-4;
   }
   
-  .message-avatar {
-    @apply w-12 h-12 text-lg;
+  .ai-response-card {
+    @apply p-4;
   }
   
-  .message-bubble {
+  .aggregator-response {
     @apply p-6;
   }
   
@@ -423,12 +432,14 @@
 }
 
 /* Hover Effects */
-.message-bubble:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 25px 70px rgba(124, 101, 161, 0.2);
+.ai-response-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 25px 70px rgba(124, 101, 161, 0.25);
   transition: all 0.3s ease;
 }
 
-.user-bubble:hover {
-  box-shadow: 0 25px 70px rgba(124, 101, 161, 0.4);
+.aggregator-response:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 25px 70px rgba(124, 101, 161, 0.3);
+  transition: all 0.3s ease;
 }
