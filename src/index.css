@@ -1,42 +1,43 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Elite AI Chatbot Interface - Premium Dark Theme */
+/* Premium AI Chatbot Interface - Elite Design System */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 @layer base {
   :root {
-    /* Elite Dark Theme */
-    --background: 210 11% 8%;
-    --foreground: 210 11% 93%;
+    /* Premium Light Theme */
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
 
-    --card: 210 11% 10%;
-    --card-foreground: 210 11% 93%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
 
-    --popover: 210 11% 10%;
-    --popover-foreground: 210 11% 93%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 217 91% 60%;
-    --primary-foreground: 210 11% 98%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 210 11% 15%;
-    --secondary-foreground: 210 11% 93%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
 
-    --muted: 210 11% 15%;
-    --muted-foreground: 210 11% 60%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 210 11% 15%;
-    --accent-foreground: 210 11% 93%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
 
     --destructive: 0 84% 60%;
-    --destructive-foreground: 210 11% 98%;
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 210 11% 20%;
-    --input: 210 11% 15%;
-    --ring: 217 91% 60%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 262 83% 58%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
   }
 }
 
@@ -46,78 +47,92 @@
   }
 
   body {
-    @apply bg-background text-foreground font-inter antialiased;
+    @apply bg-background text-foreground antialiased;
+    font-family: "Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     overflow-x: hidden;
+    background: linear-gradient(180deg, #ffffff1a, #0003 58%), linear-gradient(140deg, #fff, #7c65a1);
+    min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-weight: 700;
   }
 }
 
 @layer components {
-  /* Elite Landing State */
+  /* Premium Landing State */
   .hero-container {
-    @apply min-h-screen bg-background flex flex-col items-center justify-center px-6 py-12 relative;
-    background: linear-gradient(135deg, #1a1a23 0%, #0f0f17 50%, #1a1a23 100%);
+    @apply min-h-screen flex flex-col items-center justify-center px-6 py-12 relative;
+    background: linear-gradient(180deg, #ffffff1a, #0003 58%), linear-gradient(140deg, #fff, #7c65a1);
   }
 
   .hero-title {
-    @apply text-6xl md:text-7xl font-black text-center mb-6;
-    background: linear-gradient(135deg, #ffffff 0%, #3b82f6 50%, #8b5cf6 100%);
+    @apply text-7xl md:text-8xl font-black text-center mb-8;
+    background: linear-gradient(140deg, #fff, #7c65a1);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    text-shadow: 0 0 40px rgba(59, 130, 246, 0.3);
+    text-shadow: 0 0 60px rgba(124, 101, 161, 0.4);
+    letter-spacing: -0.02em;
+    line-height: 0.9;
   }
 
   .hero-subtitle {
-    @apply text-2xl md:text-3xl text-muted-foreground mb-4 text-center font-medium;
+    @apply text-3xl md:text-4xl mb-6 text-center font-semibold;
+    background: linear-gradient(140deg, #333, #7c65a1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
   .hero-description {
-    @apply text-lg text-muted-foreground mb-16 text-center max-w-3xl leading-relaxed;
+    @apply text-xl text-gray-600 mb-20 text-center max-w-4xl leading-relaxed font-medium;
   }
 
-  /* Glass Input Design */
+  /* Premium Glass Input Design */
   .glass-input-container {
-    @apply w-full max-w-4xl relative;
+    @apply w-full max-w-5xl relative;
   }
 
   .glass-input-wrapper {
-    @apply relative overflow-hidden rounded-2xl;
-    background: rgba(30, 30, 40, 0.8);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    @apply relative overflow-hidden rounded-3xl;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+    backdrop-filter: blur(30px);
+    border: 2px solid rgba(124, 101, 161, 0.2);
+    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
   .glass-input {
-    @apply w-full min-h-[70px] max-h-[200px] px-6 py-5 pr-20 text-lg resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-muted-foreground;
+    @apply w-full min-h-[80px] max-h-[200px] px-8 py-6 pr-24 text-xl resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-gray-500 font-medium;
   }
 
   .glass-send-button {
-    @apply absolute right-4 bottom-4 w-14 h-14 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary/30;
-    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+    @apply absolute right-5 bottom-5 w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary/30;
+    background: linear-gradient(140deg, #7c65a1, #a855f7);
+    box-shadow: 0 8px 32px rgba(124, 101, 161, 0.4);
+    color: white;
   }
 
   .glass-send-button:hover {
-    box-shadow: 0 6px 25px rgba(59, 130, 246, 0.6);
+    box-shadow: 0 12px 40px rgba(124, 101, 161, 0.6);
+    transform: scale(1.1) translateY(-2px);
   }
 
-  /* Elite Chat Interface */
+  /* Premium Chat Interface */
   .chat-header {
-    @apply fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-6 bg-background/80 backdrop-blur-lg border-b border-border;
+    @apply fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-8 backdrop-blur-xl border-b border-gray-200/50;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
   }
 
   .chat-container {
-    @apply flex-1 overflow-y-auto px-6 py-8 space-y-8 pt-24 pb-32;
+    @apply flex-1 overflow-y-auto px-8 py-12 space-y-12 pt-32 pb-40;
     min-height: 100vh;
   }
 
   .message-group {
-    @apply flex items-start space-x-4 max-w-5xl mx-auto;
+    @apply flex items-start space-x-6 max-w-6xl mx-auto;
   }
 
   .user-message-group {
@@ -125,17 +140,19 @@
   }
 
   .message-avatar {
-    @apply w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0 border-2;
+    @apply w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-bold flex-shrink-0 border-2;
   }
 
   .user-avatar {
-    @apply bg-primary text-primary-foreground border-primary;
-    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+    @apply text-white border-primary;
+    background: linear-gradient(140deg, #7c65a1, #a855f7);
+    box-shadow: 0 8px 32px rgba(124, 101, 161, 0.4);
   }
 
   .ai-avatar {
-    @apply text-primary-foreground border-primary/30;
-    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.2);
+    @apply text-white border-gray-300;
+    background: linear-gradient(140deg, #6b7280, #9ca3af);
+    box-shadow: 0 8px 32px rgba(107, 114, 128, 0.3);
   }
 
   .message-content {
@@ -143,106 +160,151 @@
   }
 
   .message-header {
-    @apply flex items-center space-x-3 mb-3;
+    @apply flex items-center space-x-4 mb-4;
   }
 
   .message-label {
-    @apply text-sm font-semibold text-foreground;
+    @apply text-lg font-bold;
+    background: linear-gradient(140deg, #333, #7c65a1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
   .confidence-badge {
-    @apply px-3 py-1 bg-primary/20 text-primary text-xs font-bold rounded-full border border-primary/30;
+    @apply px-4 py-2 text-sm font-bold rounded-full border-2;
+    background: linear-gradient(140deg, rgba(124, 101, 161, 0.1), rgba(168, 85, 247, 0.1));
+    border-color: rgba(124, 101, 161, 0.3);
+    color: #7c65a1;
   }
 
   .message-bubble {
-    @apply rounded-2xl p-6 shadow-xl backdrop-blur-lg;
-    background: rgba(30, 30, 40, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    @apply rounded-3xl p-8 shadow-2xl backdrop-blur-xl;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+    border: 2px solid rgba(255, 255, 255, 0.3);
   }
 
   .user-bubble {
-    @apply bg-primary text-primary-foreground border-primary;
-    box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+    background: linear-gradient(140deg, rgba(124, 101, 161, 0.9), rgba(168, 85, 247, 0.9));
+    @apply text-white border-transparent;
+    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.3);
   }
 
   .aggregator-bubble {
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(59, 130, 246, 0.2) 100%);
-    border: 1px solid rgba(139, 92, 246, 0.3);
-    box-shadow: 0 8px 32px rgba(139, 92, 246, 0.2);
+    background: linear-gradient(140deg, rgba(124, 101, 161, 0.1), rgba(168, 85, 247, 0.1));
+    border: 2px solid rgba(124, 101, 161, 0.3);
+    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.2);
   }
 
   .message-text {
-    @apply text-sm leading-relaxed;
+    @apply text-lg leading-relaxed font-medium;
   }
 
   .message-actions {
-    @apply flex items-center space-x-2 mt-4 pt-4 border-t border-border/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300;
+    @apply flex items-center space-x-3 mt-6 pt-6 border-t border-gray-200/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300;
   }
 
-  /* Elite Loading Animation */
+  /* Premium Loading Animation */
   .loading-container {
-    @apply flex items-center justify-center py-12;
+    @apply flex items-center justify-center py-16;
   }
 
   .loading-content {
-    @apply flex items-center space-x-6 p-8 rounded-2xl backdrop-blur-lg;
-    background: rgba(30, 30, 40, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    @apply flex items-center space-x-8 p-10 rounded-3xl backdrop-blur-xl;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+    border: 2px solid rgba(124, 101, 161, 0.2);
+    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.15);
   }
 
   .loading-spinner {
-    @apply w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin;
+    @apply w-10 h-10 border-2 rounded-full animate-spin;
+    border-color: rgba(124, 101, 161, 0.3);
+    border-top-color: #7c65a1;
   }
 
   /* Chat Input */
   .chat-input-container {
-    @apply fixed bottom-0 left-0 right-0 z-40 p-6 bg-background/80 backdrop-blur-lg border-t border-border;
+    @apply fixed bottom-0 left-0 right-0 z-40 p-8 backdrop-blur-xl border-t border-gray-200/50;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
   }
 
   .chat-input-wrapper {
-    @apply max-w-5xl mx-auto relative overflow-hidden rounded-2xl;
-    background: rgba(30, 30, 40, 0.8);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    @apply max-w-6xl mx-auto relative overflow-hidden rounded-3xl;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+    backdrop-filter: blur(30px);
+    border: 2px solid rgba(124, 101, 161, 0.2);
+    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.15);
   }
 
   .chat-input {
-    @apply w-full min-h-[60px] max-h-[200px] px-6 py-4 pr-20 text-base resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-muted-foreground;
+    @apply w-full min-h-[70px] max-h-[200px] px-8 py-6 pr-24 text-lg resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-gray-500 font-medium;
   }
 
-  /* Elite Animations */
+  /* Premium Animations */
   .slide-up {
-    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .fade-in {
-    animation: fadeIn 0.6s ease-out;
+    animation: fadeIn 0.8s ease-out;
   }
 
   .slide-in-left {
-    animation: slideInLeft 0.6s ease-out;
+    animation: slideInLeft 0.8s ease-out;
   }
 
   .zoom-in {
-    animation: zoomIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: zoomIn 1s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .typewriter {
-    animation: typewriter 0.05s steps(1) forwards;
+    animation: typewriter 0.03s steps(1) forwards;
   }
 
   /* Logo Animation */
   .logo-slide-up {
-    transform: translateY(-100px) scale(0.7);
-    transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(-120px) scale(0.6);
+    transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Premium Floating Elements */
+  .floating-orb {
+    position: absolute;
+    border-radius: 50%;
+    background: linear-gradient(140deg, rgba(124, 101, 161, 0.1), rgba(168, 85, 247, 0.1));
+    backdrop-filter: blur(20px);
+    animation: float 20s infinite ease-in-out;
+  }
+
+  .floating-orb:nth-child(1) {
+    width: 300px;
+    height: 300px;
+    top: 10%;
+    left: 10%;
+    animation-delay: 0s;
+  }
+
+  .floating-orb:nth-child(2) {
+    width: 200px;
+    height: 200px;
+    top: 60%;
+    right: 15%;
+    animation-delay: -7s;
+  }
+
+  .floating-orb:nth-child(3) {
+    width: 150px;
+    height: 150px;
+    bottom: 20%;
+    left: 20%;
+    animation-delay: -14s;
   }
 }
 
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(30px) scale(0.95);
+    transform: translateY(40px) scale(0.95);
   }
   to {
     opacity: 1;
@@ -264,7 +326,7 @@
 @keyframes slideInLeft {
   from {
     opacity: 0;
-    transform: translateX(-40px) scale(0.95);
+    transform: translateX(-50px) scale(0.95);
   }
   to {
     opacity: 1;
@@ -292,87 +354,81 @@
   }
 }
 
-/* Elite Particle Background */
-.particle-background {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-
-.particle {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: #3b82f6;
-  border-radius: 50%;
-  opacity: 0.3;
-  animation: float 25s infinite linear;
-}
-
-.particle:nth-child(odd) {
-  background: #8b5cf6;
-}
-
 @keyframes float {
-  0% {
-    transform: translateY(100vh) rotate(0deg) scale(0);
-    opacity: 0;
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
   }
-  10% {
-    opacity: 0.3;
-    transform: scale(1);
+  33% {
+    transform: translateY(-30px) rotate(120deg) scale(1.1);
   }
-  90% {
-    opacity: 0.3;
-  }
-  100% {
-    transform: translateY(-100px) rotate(360deg) scale(0);
-    opacity: 0;
+  66% {
+    transform: translateY(20px) rotate(240deg) scale(0.9);
   }
 }
 
-/* Elite Scrollbar */
+/* Premium Scrollbar */
 .chat-container::-webkit-scrollbar {
-  width: 8px;
+  width: 12px;
 }
 
 .chat-container::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(124, 101, 161, 0.1);
+  border-radius: 6px;
 }
 
 .chat-container::-webkit-scrollbar-thumb {
-  background: rgba(59, 130, 246, 0.3);
-  border-radius: 4px;
+  background: linear-gradient(140deg, #7c65a1, #a855f7);
+  border-radius: 6px;
 }
 
 .chat-container::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 130, 246, 0.5);
+  background: linear-gradient(140deg, #6b5490, #9333ea);
 }
 
 /* Mobile Optimizations */
 @media (max-width: 768px) {
   .hero-title {
-    @apply text-4xl;
+    @apply text-5xl;
   }
   
   .hero-subtitle {
-    @apply text-xl;
+    @apply text-2xl;
   }
   
   .message-group {
-    @apply space-x-3;
+    @apply space-x-4;
   }
   
   .message-avatar {
-    @apply w-10 h-10 text-sm;
+    @apply w-12 h-12 text-lg;
   }
   
   .message-bubble {
-    @apply p-4;
+    @apply p-6;
   }
+  
+  .glass-input {
+    @apply text-lg px-6 py-5;
+  }
+  
+  .chat-input {
+    @apply text-base px-6 py-5;
+  }
+}
+
+/* Premium Focus States */
+.glass-input:focus,
+.chat-input:focus {
+  box-shadow: 0 0 0 3px rgba(124, 101, 161, 0.2);
+}
+
+/* Hover Effects */
+.message-bubble:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 25px 70px rgba(124, 101, 161, 0.2);
+  transition: all 0.3s ease;
+}
+
+.user-bubble:hover {
+  box-shadow: 0 25px 70px rgba(124, 101, 161, 0.4);
 }

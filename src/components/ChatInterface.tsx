@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Send, ArrowUp, Copy, ThumbsUp, ThumbsDown, Bot, User, Zap, Brain, Search, Target } from 'lucide-react';
+import { Send, ArrowUp, Copy, ThumbsUp, ThumbsDown, Bot, User, Sparkles, Brain, Search, Target, Zap } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -30,14 +30,14 @@ const AI_MODELS = [
     id: 'microsoft/phi-4-reasoning-plus:free', 
     name: 'Phi-4 Reasoning', 
     icon: Brain,
-    color: '#3b82f6',
+    color: '#7c65a1',
     description: 'Advanced reasoning and logic'
   },
   { 
     id: 'mistralai/mistral-small-3.1-24b-instruct:free', 
-    name: 'Mistral', 
+    name: 'Mistral AI', 
     icon: Zap,
-    color: '#10b981',
+    color: '#a855f7',
     description: 'Fast and efficient processing'
   },
   { 
@@ -51,10 +51,10 @@ const AI_MODELS = [
 
 const AGGREGATOR_MODEL = {
   id: 'meta-llama/llama-3.3-70b-instruct:free',
-  name: 'Llama Meta-Aggregator',
+  name: 'Llama Meta-Intelligence',
   icon: Target,
-  color: '#f59e0b',
-  description: 'Intelligent synthesis engine'
+  color: '#7c65a1',
+  description: 'Elite synthesis engine'
 };
 
 const OPENROUTER_API_KEY = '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';
@@ -64,7 +64,6 @@ const ChatInterface = () => {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isStarted, setIsStarted] = useState(false);
-  const [typingMessages, setTypingMessages] = useState<Set<string>>(new Set());
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { toast } = useToast();
@@ -104,7 +103,7 @@ const ChatInterface = () => {
         ));
         callback(text);
       }
-    }, 20);
+    }, 15);
   };
 
   const callAI = async (prompt: string, model: string): Promise<{ response: string; confidence: number }> => {
@@ -266,7 +265,7 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
     setIsStarted(true);
 
     try {
-      // Call all AI models simultaneously for elite performance
+      // Call all AI models simultaneously
       const aiPromises = AI_MODELS.map(model => callAI(userMessage.content, model.id));
       const results = await Promise.all(aiPromises);
 
@@ -276,7 +275,7 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
         confidence: result.confidence
       }));
 
-      // Add AI responses with sophisticated staggered animation
+      // Add AI responses with staggered animation
       for (let i = 0; i < aiResponses.length; i++) {
         const aiResponse = aiResponses[i];
         const aiMessageId = `ai-${aiResponse.model}-${Date.now()}-${i}`;
@@ -294,17 +293,16 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
 
           setMessages(prev => [...prev, aiMessage]);
           
-          // Start typewriter effect
           setTimeout(() => {
             typewriterEffect(aiResponse.response, aiMessageId, () => {
               // AI response complete
             });
           }, 300);
           
-        }, i * 800);
+        }, i * 1000);
       }
 
-      // Call meta-aggregator for elite synthesis
+      // Call meta-aggregator
       setTimeout(async () => {
         const aggregatedResult = await callMetaAggregator(userMessage.content, aiResponses);
         const aggregatorMessageId = `aggregator-${Date.now()}`;
@@ -322,17 +320,16 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
 
         setMessages(prev => [...prev, aggregatorMessage]);
         
-        // Elite typewriter effect for final answer
         setTimeout(() => {
           typewriterEffect(aggregatedResult.response, aggregatorMessageId, () => {
             setIsLoading(false);
           });
         }, 500);
 
-      }, 3000);
+      }, 3500);
 
     } catch (error) {
-      console.error('Elite processing error:', error);
+      console.error('Processing error:', error);
       toast({
         title: "Processing Error",
         description: "Failed to process with AI models. Please try again.",
@@ -365,31 +362,29 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
     });
   };
 
-  const ParticleBackground = () => (
-    <div className="particle-background">
-      {[...Array(20)].map((_, i) => (
-        <div 
-          key={i} 
-          className="particle" 
-          style={{
-            left: `${Math.random() * 100}%`,
-            animationDelay: `${Math.random() * 25}s`,
-            animationDuration: `${20 + Math.random() * 10}s`
-          }}
-        />
-      ))}
+  const FloatingOrbs = () => (
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+      <div className="floating-orb"></div>
+      <div className="floating-orb"></div>
+      <div className="floating-orb"></div>
     </div>
   );
 
-  const EliteLoadingIndicator = () => (
+  const PremiumLoadingIndicator = () => (
     <div className="loading-container">
       <div className="loading-content">
         <div className="loading-spinner"></div>
         <div>
-          <div className="text-lg font-bold text-foreground mb-2">
-            🧠 Elite AI Processing
+          <div className="text-2xl font-bold mb-3" style={{
+            background: 'linear-gradient(140deg, #333, #7c65a1)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text'
+          }}>
+            <Sparkles className="w-6 h-6 inline mr-2" />
+            Elite AI Processing
           </div>
-          <div className="text-sm text-muted-foreground">
+          <div className="text-lg text-gray-600 font-medium">
             Simultaneous analysis across multiple AI systems
           </div>
         </div>
@@ -400,10 +395,10 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
   if (!isStarted) {
     return (
       <div className="min-h-screen relative">
-        <ParticleBackground />
+        <FloatingOrbs />
         
         <div className="hero-container relative z-10">
-          <div className="text-center mb-20">
+          <div className="text-center mb-24">
             <h1 className="hero-title">
               Varkalix AI
             </h1>
@@ -433,10 +428,10 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
                 className="glass-send-button"
                 disabled={isLoading || !inputValue.trim()}
               >
-                <ArrowUp className="w-6 h-6" />
+                <ArrowUp className="w-7 h-7" />
               </Button>
             </form>
-            <div className="text-center mt-4 text-sm text-muted-foreground">
+            <div className="text-center mt-6 text-lg text-gray-600 font-medium">
               Powered by Phi-4, Mistral, DeepSeek + Llama Meta-Synthesis
             </div>
           </div>
@@ -446,22 +441,28 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
   }
 
   return (
-    <div className="flex flex-col h-screen bg-background relative">
-      <ParticleBackground />
+    <div className="flex flex-col h-screen relative">
+      <FloatingOrbs />
       
       <div className="chat-header relative z-10">
-        <div className={`transition-all duration-1000 ${isStarted ? 'logo-slide-up' : ''}`}>
-          <h1 className="text-3xl font-black bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">
+        <div className={`transition-all duration-1200 ${isStarted ? 'logo-slide-up' : ''}`}>
+          <h1 className="text-4xl font-black" style={{
+            background: 'linear-gradient(140deg, #333, #7c65a1)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text'
+          }}>
             Varkalix AI
           </h1>
         </div>
-        <Badge variant="outline" className="bg-primary/20 text-primary border-primary/40 font-bold">
+        <Badge className="confidence-badge font-bold text-base px-6 py-3">
+          <Sparkles className="w-4 h-4 mr-2" />
           Elite AI Models Active
         </Badge>
       </div>
 
       <ScrollArea className="flex-1 chat-container relative z-10" ref={scrollAreaRef}>
-        <div className="py-8 space-y-10">
+        <div className="py-12 space-y-16">
           {messages.map((message) => (
             <div
               key={message.id}
@@ -471,11 +472,11 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
               <Avatar className="message-avatar">
                 <AvatarFallback className={message.type === 'user' ? 'user-avatar' : 'ai-avatar'}>
                   {message.type === 'user' ? (
-                    <User className="w-6 h-6" />
+                    <User className="w-7 h-7" />
                   ) : message.type === 'aggregator' ? (
-                    <Target className="w-6 h-6" />
+                    <Target className="w-7 h-7" />
                   ) : (
-                    <Bot className="w-6 h-6" />
+                    <Bot className="w-7 h-7" />
                   )}
                 </AvatarFallback>
               </Avatar>
@@ -504,32 +505,37 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
                   </p>
                   
                   {message.reasoning && (
-                    <div className="mt-6 pt-4 border-t border-border/30">
-                      <p className="text-xs text-muted-foreground">
-                        <strong className="text-primary">Meta-Synthesis Analysis:</strong> {message.reasoning}
+                    <div className="mt-8 pt-6 border-t border-gray-200/50">
+                      <p className="text-base text-gray-600 font-medium">
+                        <strong style={{
+                          background: 'linear-gradient(140deg, #333, #7c65a1)',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                          backgroundClip: 'text'
+                        }}>Meta-Synthesis Analysis:</strong> {message.reasoning}
                       </p>
                     </div>
                   )}
                   
                   {message.type !== 'user' && !message.isTyping && (
                     <div className="message-actions">
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-sm text-gray-500 font-medium">
                         {formatTime(message.timestamp)}
                       </span>
-                      <div className="flex space-x-2">
+                      <div className="flex space-x-3">
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => copyToClipboard(message.content)}
-                          className="h-8 w-8 p-0 hover:bg-primary/20"
+                          className="h-10 w-10 p-0 hover:bg-gray-100 rounded-xl"
                         >
-                          <Copy className="w-4 h-4" />
+                          <Copy className="w-5 h-5" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-primary/20">
-                          <ThumbsUp className="w-4 h-4" />
+                        <Button variant="ghost" size="sm" className="h-10 w-10 p-0 hover:bg-gray-100 rounded-xl">
+                          <ThumbsUp className="w-5 h-5" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-primary/20">
-                          <ThumbsDown className="w-4 h-4" />
+                        <Button variant="ghost" size="sm" className="h-10 w-10 p-0 hover:bg-gray-100 rounded-xl">
+                          <ThumbsDown className="w-5 h-5" />
                         </Button>
                       </div>
                     </div>
@@ -539,7 +545,7 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
             </div>
           ))}
 
-          {isLoading && <EliteLoadingIndicator />}
+          {isLoading && <PremiumLoadingIndicator />}
         </div>
       </ScrollArea>
 
@@ -560,7 +566,7 @@ Generate your superior meta-synthesis with detailed reasoning and confidence ass
             className="glass-send-button"
             disabled={isLoading || !inputValue.trim()}
           >
-            <Send className="w-5 h-5" />
+            <Send className="w-6 h-6" />
           </Button>
         </form>
       </div>
