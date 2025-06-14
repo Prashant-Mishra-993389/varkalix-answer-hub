@@ -3,6 +3,7 @@ import React from 'react';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import AppSidebar from '@/components/AppSidebar';
 import { PanelLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button'; // Import Button
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -11,9 +12,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         <AppSidebar />
         <div className="flex flex-col flex-1">
           <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-lg px-4 md:px-6">
-            <SidebarTrigger className="md:hidden">
-              <PanelLeft className="h-6 w-6" />
-              <span className="sr-only">Toggle Sidebar</span>
+            <SidebarTrigger asChild className="md:hidden">
+              <Button variant="ghost" size="icon">
+                <PanelLeft className="h-6 w-6" />
+                <span className="sr-only">Toggle Sidebar</span>
+              </Button>
             </SidebarTrigger>
             {/* Header content can be added here later, e.g., page title or user menu */}
              <div className="flex-1">
@@ -32,3 +35,4 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 };
 
 export default Layout;
+
