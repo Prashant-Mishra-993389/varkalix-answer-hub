@@ -8,11 +8,10 @@ import { Send, ArrowUp, Copy, ThumbsUp, Brain, Search, Zap, Sparkles, Bot, type 
 
 interface Message {
   id: string;
-  type: 'user' | 'ai-group' | 'aggregator';
+  type: 'user' | 'ai-group';
   content: string | AIResponse[];
   confidence?: number;
   timestamp: Date;
-  reasoning?: string;
   isTyping?: boolean;
 }
 
@@ -25,38 +24,23 @@ interface AIResponse {
   isTyping?: boolean;
 }
 
-// Updated AI_MODELS
+// Updated AI_MODELS - reduced to 2 to optimize API usage
 const AI_MODELS = [
   { 
     id: 'mistralai/mistral-small-3.1-24b-instruct:free', 
     name: 'Mistral Small', 
-    icon: Zap, // Existing icon
-    color: 'hsl(var(--primary))', // Example color, adjust as needed
+    icon: Zap,
+    color: 'hsl(var(--primary))',
     description: 'Fast and efficient processing'
-  },
-  { 
-    id: 'google/gemma-3n-e4b-it:free', 
-    name: 'Google Gemma', 
-    icon: Bot, // Using Bot icon for Gemma
-    color: 'hsl(140 75% 55%)', // Example green color
-    description: 'Google\'s versatile model'
   },
   { 
     id: 'deepseek/deepseek-r1-0528:free', 
     name: 'DeepSeek', 
-    icon: Search, // Existing icon
-    color: 'hsl(200 75% 60%)', // Example blue color
+    icon: Search,
+    color: 'hsl(200 75% 60%)',
     description: 'Deep analytical insights'
   }
 ];
-
-const AGGREGATOR_MODEL = {
-  id: 'meta-llama/llama-3.3-70b-instruct:free',
-  name: 'Llama Meta-Intelligence',
-  icon: Brain, // Changed from Target to Brain for aggregator for consistency
-  color: 'hsl(var(--primary))',
-  description: 'Elite synthesis engine'
-};
 
 const OPENROUTER_API_KEY = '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';
 
@@ -160,7 +144,7 @@ const ChatInterface: React.FC = () => {
     return cleanResponse.trim();
   };
 
-  const callAI = async (prompt: string, modelIdentifier: string): Promise<{ response: string; confidence: number }> => {
+  const callAI = async (prompt: string, modelIdentifier: string): Promise<{ response: string; confidence: number; isRateLimitError?: boolean }> => {
     try {
       let systemPrompt = 'You are an elite AI expert. Provide concise, insightful responses in 2-3 sentences maximum. Be direct and helpful.';
       
@@ -195,6 +179,14 @@ const ChatInterface: React.FC = () => {
       });
 
       if (!response.ok) {
+        if (response.status === 429) {
+          console.error(`Rate limit exceeded for ${modelIdentifier}`);
+          return {
+            response: `Rate limit hit for ${modelIdentifier}. Please try again later.`,
+            confidence: 0,
+            isRateLimitError: true,
+          };
+        }
         const errorBody = await response.text();
         console.error(`API call failed for ${modelIdentifier}: ${response.status} ${response.statusText}`, errorBody);
         throw new Error(`API call to ${modelIdentifier} failed: ${response.status} ${response.statusText}. Body: ${errorBody}`);
@@ -212,76 +204,16 @@ const ChatInterface: React.FC = () => {
 
       return {
         response: aiResponse.replace(/confidence[:\s]*\d+%?/i, '').trim(),
-        confidence: Math.min(98, Math.max(85, confidence))
+        confidence: Math.min(98, Math.max(85, confidence)),
+        isRateLimitError: false,
       };
     } catch (error) {
       console.error(`Error calling ${modelIdentifier}:`, error);
-      // Ensure the error message is propagated or handled for toast
       const errorMessage = error instanceof Error ? error.message : String(error);
       return {
         response: `Error processing request with ${modelIdentifier}. ${errorMessage}`,
-        confidence: 50
-      };
-    }
-  };
-
-  const callMetaAggregator = async (prompt: string, aiResponses: AIResponse[]): Promise<{ response: string; reasoning: string; confidence: number }> => {
-    try {
-      const systemPrompt = `You are Varkalix Meta-Intelligence. Synthesize the best elements from multiple AI responses into a superior answer in 3-4 sentences maximum. Be concise and impactful.`;
-
-      const userPrompt = `Query: ${prompt}
-
-AI Responses:
-${aiResponses.map((resp, idx) => `${AI_MODELS[idx].name}: ${resp.response}`).join('\n\n')}
-
-Create your superior meta-synthesis.`;
-
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-          'Content-Type': 'application/json',
-          // Removed 'HTTP-Referer' and 'X-Title' headers
-        },
-        body: JSON.stringify({
-          model: AGGREGATOR_MODEL.id,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt }
-          ],
-          max_tokens: 600,
-          temperature: 0.3
-        })
-      });
-
-      if (!response.ok) {
-        const errorBody = await response.text();
-        console.error(`Meta-aggregator API call failed: ${response.status} ${response.statusText}`, errorBody);
-        throw new Error(`Meta-aggregator failed: ${response.status} ${response.statusText}. Body: ${errorBody}`);
-      }
-
-      const data = await response.json();
-      const fullResponse = data.choices[0]?.message?.content || 'Unable to generate synthesis';
-      
-      const confidenceMatch = fullResponse.match(/confidence[:\s]*(\d+)/i);
-      const confidence = confidenceMatch ? parseInt(confidenceMatch[1]) : 94;
-      
-      return {
-        response: fullResponse.replace(/confidence[:\s]*\d+%?/i, '').trim(),
-        reasoning: 'Multi-model synthesis with enhanced reasoning',
-        confidence: Math.min(99, Math.max(90, confidence))
-      };
-    } catch (error) {
-      console.error('Meta-aggregator error:', error);
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      const bestResponse = aiResponses.length > 0 
-        ? aiResponses.reduce((prev, current) => (prev.confidence > current.confidence ? prev : current))
-        : { response: "Could not synthesize due to an error.", confidence: 0 };
-      
-      return {
-        response: `Enhanced synthesis (fallback due to error: ${errorMessage}): ${bestResponse.response}`,
-        reasoning: 'Optimized response with analytical enhancement (fallback logic)',
-        confidence: bestResponse.confidence > 0 ? Math.min(bestResponse.confidence + 8, 96) : 40
+        confidence: 50,
+        isRateLimitError: false,
       };
     }
   };
@@ -299,9 +231,8 @@ Create your superior meta-synthesis.`;
     };
 
     setMessages(prev => [...prev, userMessage]);
-    if (!starterQuery) setInputValue(''); // Clear input if not from starter
+    if (!starterQuery) setInputValue('');
     setIsLoading(true);
-    // setIsStarted(true); // isStarted is now set in useEffect
 
     try {
       const aiGroupId = `ai-group-${Date.now()}`;
@@ -326,83 +257,44 @@ Create your superior meta-synthesis.`;
       const aiPromises = AI_MODELS.map(model => callAI(userMessage.content as string, model.id));
       const results = await Promise.all(aiPromises);
 
+      // Check if any model hit a rate limit
+      const rateLimitError = results.find(r => r.isRateLimitError);
+      if (rateLimitError) {
+        toast({
+          title: "API Rate Limit Reached",
+          description: "You've used the free quota for today. Please wait or try again later.",
+          variant: "destructive",
+        });
+      }
+
+      // We will set isLoading to false once all typewriter effects complete
+      let completedCount = 0;
+
       // Start typewriter for each AI response
       results.forEach((result, index) => {
-        setTimeout(() => {
-          typewriterEffect(result.response, aiGroupId, index, () => {
-            // Callback after typing for this model is done
-            setMessages(prev => prev.map(msg => {
-              if (msg.id === aiGroupId && Array.isArray(msg.content)) {
-                const updatedContent = [...msg.content];
-                if (updatedContent[index]) {
-                    updatedContent[index] = { 
-                        ...updatedContent[index], 
-                        confidence: result.confidence,
-                        isTyping: false
-                    };
-                }
-                return { ...msg, content: updatedContent };
-              }
-              return msg;
-            }));
-          });
-        }, index * 100); 
-      });
-      
-      const maxTypewriterDelay = AI_MODELS.length * 100 + (400 * 15); 
-      
-      setTimeout(async () => {
-        const finalAIResponses: AIResponse[] = results.map((result, index) => ({
-          model: AI_MODELS[index].name,
-          response: result.response,
-          confidence: result.confidence,
-          icon: AI_MODELS[index].icon,
-          color: AI_MODELS[index].color,
-          isTyping: false
-        }));
-
-        setMessages(prev => prev.map(msg => { 
+        typewriterEffect(result.response, aiGroupId, index, () => {
+          // This callback runs when a single typewriter finishes
+          setMessages(prev => prev.map(msg => {
             if (msg.id === aiGroupId && Array.isArray(msg.content)) {
-                return { ...msg, content: finalAIResponses };
+              const updatedContent = [...msg.content];
+              if (updatedContent[index]) {
+                  updatedContent[index] = { 
+                      ...updatedContent[index], 
+                      confidence: result.confidence,
+                      isTyping: false
+                  };
+              }
+              return { ...msg, content: updatedContent };
             }
             return msg;
-        }));
+          }));
 
-        // Check if any AI call returned an error message within the response
-        const aiErrorInResponse = finalAIResponses.some(r => r.response.startsWith("Error processing request"));
-        if (aiErrorInResponse) {
-            const firstError = finalAIResponses.find(r => r.response.startsWith("Error processing request"));
-            toast({
-                title: "AI Model Error",
-                description: firstError ? firstError.response : "One or more AI models failed to respond.",
-                variant: "destructive"
-            });
-            // Potentially skip aggregator or handle differently
-        }
-
-        const aggregatedResult = await callMetaAggregator(userMessage.content as string, finalAIResponses);
-        
-        const aggregatorMessage: Message = {
-          id: `aggregator-${Date.now()}`,
-          type: 'aggregator',
-          content: aggregatedResult.response,
-          confidence: aggregatedResult.confidence,
-          reasoning: aggregatedResult.reasoning,
-          timestamp: new Date()
-        };
-        
-        // Check if aggregator also returned an error
-        if (aggregatedResult.response.includes("fallback due to error")) {
-            toast({
-                title: "Meta-Aggregator Error",
-                description: "Failed to synthesize responses, showing fallback. " + aggregatedResult.response,
-                variant: "destructive"
-            });
-        }
-
-        setMessages(prev => [...prev, aggregatorMessage]);
-        setIsLoading(false);
-      }, Math.min(maxTypewriterDelay, 3000));
+          completedCount++;
+          if (completedCount === results.length) {
+            setIsLoading(false); // All models are done, turn off loading
+          }
+        });
+      });
 
     } catch (error) {
       console.error('Processing error in handleSubmit:', error);
@@ -506,7 +398,7 @@ Create your superior meta-synthesis.`;
                 })}
             </div>
             <div className="text-center mt-4 text-sm text-gray-400 font-medium">
-              Powered by {AI_MODELS.map(m => m.name).join(', ')} + {AGGREGATOR_MODEL.name}
+              Powered by {AI_MODELS.map(m => m.name).join(' & ')}
             </div>
           </div>
         </div>
@@ -581,85 +473,10 @@ Create your superior meta-synthesis.`;
               );
             }
 
-            if (message.type === 'aggregator') {
-              const AggregatorIcon = AGGREGATOR_MODEL.icon;
-              return (
-                <div key={message.id} className="ai-responses-container zoom-in">
-                  <div className="aggregator-response">
-                    <div className="aggregator-header">
-                      <div className="flex items-center space-x-3.5">
-                        <div className="aggregator-icon">
-                          <AggregatorIcon className="w-6 h-6" style={{color: AGGREGATOR_MODEL.color }} />
-                        </div>
-                        <div>
-                          <span className="aggregator-title">🎯 Elite Meta-Synthesis</span>
-                          <p className="aggregator-subtitle">Advanced Multi-Model Analysis</p>
-                        </div>
-                      </div>
-                      {message.confidence && (
-                        <div className="flex items-center space-x-2.5">
-                          <Badge className="confidence-badge-large">
-                            {message.confidence}% confidence
-                          </Badge>
-                          <div className="confidence-meter">
-                            <div 
-                              className="confidence-fill" 
-                              style={{ width: `${message.confidence}%` }}
-                            ></div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    <div className="aggregator-text">
-                      {message.content as string}
-                    </div>
-                    {message.reasoning && (
-                      <div className="aggregator-reasoning">
-                        <div className="reasoning-label">
-                          <Brain className="w-3.5 h-3.5 mr-1.5" />
-                          Analysis Framework
-                        </div>
-                        <p className="reasoning-text">{message.reasoning}</p>
-                      </div>
-                    )}
-                    <div className="aggregator-actions">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => copyToClipboard(message.content as string)}
-                        className="action-button"
-                      >
-                        <Copy className="w-3.5 h-3.5 mr-1.5" />
-                        Copy
-                      </Button>
-                      <Button variant="ghost" size="sm" className="action-button">
-                        <ThumbsUp className="w-3.5 h-3.5 mr-1.5" />
-                        Like
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              );
-            }
             return null;
           })}
 
-          {isLoading && messages.every(msg => msg.type !== 'aggregator' && !messages.find(m => m.type === 'ai-group' && (m.content as AIResponse[]).some(r => r.isTyping))) && (
-            <div className="loading-container">
-              <div className="loading-content">
-                <div className="loading-spinner"></div>
-                <div>
-                  <div className="loading-title">
-                    <Sparkles className="w-5 h-5 inline mr-1.5" />
-                    Elite AI Processing
-                  </div>
-                  <div className="loading-subtitle">
-                    Synthesizing insights...
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          {/* REMOVED generic loading spinner, as per-card typing indicators provide better UX */}
         </div>
       </ScrollArea>
 
