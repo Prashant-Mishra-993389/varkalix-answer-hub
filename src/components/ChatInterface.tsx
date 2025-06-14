@@ -4,7 +4,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Send, ArrowUp, Copy, ThumbsUp, Brain, Search, Target, Zap, Sparkles, type LucideProps } from 'lucide-react';
+import { Send, ArrowUp, Copy, ThumbsUp, Brain, Search, Target, Zap, Sparkles, Paperclip, Settings2, Home, MessageCircle } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -20,23 +20,23 @@ interface AIResponse {
   model: string;
   response: string;
   confidence: number;
-  icon: React.FC<LucideProps>;
+  icon: React.FC<React.SVGProps<SVGSVGElement>>;
   color: string;
   isTyping?: boolean;
 }
 
-const AI_MODELS = [
+const AI_MODELS: { id: string; name: string; icon: React.FC<React.SVGProps<SVGSVGElement>>; color: string; description: string }[] = [
   { 
-    id: 'microsoft/phi-4-reasoning-plus:free', 
-    name: 'Phi-4 Reasoning', 
-    icon: Brain,
+    id: 'anthropic/claude-3-5-sonnet-20240620:free', 
+    name: 'Claude Sonnet', 
+    icon: Zap,
     color: 'hsl(var(--primary))',
-    description: 'Advanced reasoning and logic'
+    description: 'Fast and capable model'
   },
   { 
     id: 'mistralai/mistral-small-3.1-24b-instruct:free', 
     name: 'Mistral AI', 
-    icon: Zap,
+    icon: MessageCircle,
     color: 'hsl(var(--primary))',
     description: 'Fast and efficient processing'
   },
@@ -70,7 +70,6 @@ const ChatInterface = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isStarted, setIsStarted] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { toast } = useToast();
@@ -135,31 +134,10 @@ const ChatInterface = () => {
     }, 15);
   };
 
-  const filterPhiResponse = (response: string): string => {
-    // Remove reasoning patterns from Phi-4 responses
-    const reasoningPatterns = [
-      /^.*?(?:The user|User|I need to|I should|Let me|I'll|I will).*?(?:\.|:)\s*/i,
-      /^.*?(?:reasoning|analysis|thinking|approach).*?:\s*/i,
-      /^.*?(?:step by step|first|initially|to answer).*?[:.]\s*/i,
-      /^\s*(?:Here's|This is|The answer is|My response is).*?[:.]\s*/i
-    ];
-    
-    let cleanResponse = response;
-    reasoningPatterns.forEach(pattern => {
-      cleanResponse = cleanResponse.replace(pattern, '');
-    });
-    
-    return cleanResponse.trim();
-  };
-
   const callAI = async (prompt: string, model: string): Promise<{ response: string; confidence: number }> => {
     try {
-      let systemPrompt = 'You are an elite AI expert. Provide concise, insightful responses in 2-3 sentences maximum. Be direct and helpful.';
+      let systemPrompt = 'You are an elite AI expert. Provide concise, insightful responses. Be direct and helpful. Format your response clearly.';
       
-      if (model.includes('phi-4')) {
-        systemPrompt = 'You are an expert AI. Think through the problem carefully but only output your final answer directly to the user. Do not show your reasoning process or internal thoughts. Provide only the clear, helpful answer in 2-3 sentences maximum.';
-      }
-
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -171,14 +149,8 @@ const ChatInterface = () => {
         body: JSON.stringify({
           model: model,
           messages: [
-            {
-              role: 'system',
-              content: systemPrompt
-            },
-            {
-              role: 'user',
-              content: prompt
-            }
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: prompt }
           ],
           max_tokens: 400,
           temperature: 0.7
@@ -186,15 +158,13 @@ const ChatInterface = () => {
       });
 
       if (!response.ok) {
-        throw new Error(`API call failed: ${response.status}`);
+        const errorData = await response.json().catch(() => ({}));
+        console.error(`API call to ${model} failed: ${response.status}`, errorData);
+        throw new Error(`API call failed: ${response.status}, ${errorData.error?.message || 'Unknown error'}`);
       }
 
       const data = await response.json();
       let aiResponse = data.choices[0]?.message?.content || 'Unable to process request';
-      
-      if (model.includes('phi-4')) {
-        aiResponse = filterPhiResponse(aiResponse);
-      }
       
       const confidenceMatch = aiResponse.match(/confidence[:\s]*(\d+)/i);
       const confidence = confidenceMatch ? parseInt(confidenceMatch[1]) : Math.floor(Math.random() * 14) + 85;
@@ -206,7 +176,7 @@ const ChatInterface = () => {
     } catch (error) {
       console.error(`Error calling ${model}:`, error);
       return {
-        response: 'Error processing request. Please try again.',
+        response: `Error processing request with ${model}. Please try again. Details: ${error instanceof Error ? error.message : String(error)}`,
         confidence: 50
       };
     }
@@ -282,9 +252,8 @@ Create your superior meta-synthesis.`;
     };
 
     setMessages(prev => [...prev, userMessage]);
-    if (!starterQuery) setInputValue(''); // Clear input if not from starter
+    if (!starterQuery) setInputValue('');
     setIsLoading(true);
-    if (!isStarted) setIsStarted(true);
 
     try {
       const aiGroupId = `ai-group-${Date.now()}`;
@@ -309,11 +278,9 @@ Create your superior meta-synthesis.`;
       const aiPromises = AI_MODELS.map(model => callAI(userMessage.content as string, model.id));
       const results = await Promise.all(aiPromises);
 
-      // Start typewriter for each AI response
       results.forEach((result, index) => {
         setTimeout(() => {
           typewriterEffect(result.response, aiGroupId, index, () => {
-            // Callback after typing for this model is done
             setMessages(prev => prev.map(msg => {
               if (msg.id === aiGroupId && Array.isArray(msg.content)) {
                 const updatedContent = [...msg.content];
@@ -329,14 +296,10 @@ Create your superior meta-synthesis.`;
               return msg;
             }));
           });
-        }, index * 100); // Stagger typewriter start slightly more
+        }, index * 100); 
       });
       
-      // Wait for all individual AI responses to complete their typing animation or a timeout
-      // This part determines when the aggregator runs.
-      // We need a more robust way if typewriters have very different lengths.
-      // For now, a fixed delay after all promises resolve.
-      const maxTypewriterDelay = AI_MODELS.length * 100 + (400 * 15); // Approx max_tokens * char_interval
+      const maxTypewriterDelay = AI_MODELS.length * 100 + (400 * 15); 
       
       setTimeout(async () => {
         const finalAIResponses: AIResponse[] = results.map((result, index) => ({
@@ -348,7 +311,7 @@ Create your superior meta-synthesis.`;
           isTyping: false
         }));
 
-        setMessages(prev => prev.map(msg => { // Update message state with final responses before aggregator
+        setMessages(prev => prev.map(msg => { 
             if (msg.id === aiGroupId && Array.isArray(msg.content)) {
                 return { ...msg, content: finalAIResponses };
             }
@@ -368,7 +331,7 @@ Create your superior meta-synthesis.`;
 
         setMessages(prev => [...prev, aggregatorMessage]);
         setIsLoading(false);
-      }, Math.min(maxTypewriterDelay, 3000)); // Delay for aggregator
+      }, Math.min(maxTypewriterDelay, 3000));
 
     } catch (error) {
       console.error('Processing error:', error);
@@ -378,7 +341,6 @@ Create your superior meta-synthesis.`;
         variant: "destructive"
       });
       setIsLoading(false);
-       // Reset typing states on error
       setMessages(prev => prev.map(msg => {
         if (msg.type === 'ai-group' && Array.isArray(msg.content)) {
             const updatedContent = msg.content.map(resp => ({...resp, isTyping: false}));
@@ -390,14 +352,14 @@ Create your superior meta-synthesis.`;
   };
 
   const handleStarterClick = (query: string) => {
-    setInputValue(query); // Optionally set input value for visibility
+    setInputValue(query);
     handleSubmit(null, query);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSubmit(e as unknown as React.FormEvent); // Cast to satisfy handleSubmit
+      handleSubmit(e as unknown as React.FormEvent);
     }
   };
 
@@ -409,92 +371,74 @@ Create your superior meta-synthesis.`;
     });
   };
 
-  const FloatingOrbs = () => (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-      <div className="floating-orb"></div>
-      <div className="floating-orb"></div>
-      <div className="floating-orb"></div>
+  const InteractiveBackground = () => (
+    <div className="interactive-background-orb-container">
+      <div className="interactive-orb"></div>
     </div>
   );
 
-  if (!isStarted) {
+  if (messages.length === 0 && !isLoading) {
     return (
-      <div className="min-h-screen relative">
-        <FloatingOrbs />
-        
-        <div className="hero-container relative z-10">
-          <div className="text-center mb-16">
-            <h1 className="hero-title">Varkalix AI</h1>
-            <p className="hero-subtitle">Elite Multi-AI Intelligence Platform</p>
-            <p className="hero-description">
-              Experience next-generation AI with simultaneous processing across multiple elite models, 
-              delivering superior insights through advanced meta-synthesis.
-            </p>
-          </div>
-
-          <div className="glass-input-container">
-            <form onSubmit={(e) => handleSubmit(e)} className="glass-input-wrapper">
-              <Textarea
-                ref={textareaRef}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Ask Varkalix AI anything..."
-                className="glass-input"
+      <div className="flex flex-col items-center justify-center h-full relative">
+        <InteractiveBackground />
+        <div className="text-center z-10 p-8 rounded-xl max-w-2xl">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
+            Hey! I'm Varkalix AI
+          </h2>
+          <p className="text-lg md:text-xl text-muted-foreground mb-10">
+            How can I assist you today? Ask me anything or try one of the suggestions below.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12">
+            {CONVERSATION_STARTERS.map((starter, index) => (
+              <Button
+                key={index}
+                variant="outline"
+                size="lg"
+                onClick={() => handleStarterClick(starter)}
+                className="text-left justify-start h-auto py-3 new-starter-button"
                 disabled={isLoading}
-              />
-              <Button 
-                type="submit" 
-                className="glass-send-button"
-                disabled={isLoading || !inputValue.trim()}
               >
-                <ArrowUp className="w-6 h-6" />
+                {starter}
               </Button>
-            </form>
-            <div className="conversation-starter-container">
-              {CONVERSATION_STARTERS.map((starter, index) => (
-                <button 
-                  key={index} 
-                  onClick={() => handleStarterClick(starter)}
-                  className="conversation-starter-button"
-                  disabled={isLoading}
-                >
-                  {starter}
-                </button>
-              ))}
-            </div>
-            <div className="text-center mt-4 text-sm text-gray-400 font-medium">
-              Powered by Phi-4, Mistral, DeepSeek + Llama Meta-Synthesis
-            </div>
+            ))}
           </div>
+          <div className="text-sm text-muted-foreground">
+            Powered by Claude Sonnet, Mistral, DeepSeek + Llama Meta-Synthesis
+          </div>
+        </div>
+        <div className="fixed bottom-0 left-0 right-0 md:pl-[var(--sidebar-width-icon)] lg:pl-[var(--sidebar-width)] z-20 p-4 md:p-6 bg-background/80 backdrop-blur-md border-t">
+          <form onSubmit={(e) => handleSubmit(e)} className="max-w-3xl mx-auto new-chat-input-wrapper">
+            <Button variant="ghost" size="icon" className="absolute left-3 top-1/2 -translate-y-1/2 new-input-button">
+              <Paperclip className="w-5 h-5 text-muted-foreground" />
+            </Button>
+            <Textarea
+              ref={textareaRef}
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Ask Varkalix AI anything..."
+              className="new-chat-input pr-20 pl-12"
+              disabled={isLoading}
+            />
+            <Button 
+              type="submit" 
+              className="absolute right-3 top-1/2 -translate-y-1/2 new-send-button"
+              disabled={isLoading || !inputValue.trim()}
+            >
+              <Send className="w-5 h-5" />
+            </Button>
+          </form>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-screen relative">
-      <FloatingOrbs />
+    <div className="flex flex-col h-full relative">
+      <InteractiveBackground />
       
-      <div className="chat-header relative z-10">
-        <div className={`transition-all duration-1200 ${isStarted ? 'logo-slide-up' : ''}`}>
-          <h1 className="text-3xl font-black" style={{
-            background: 'linear-gradient(140deg, #fff, hsl(var(--primary)))',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
-          }}>
-            Varkalix AI
-          </h1>
-        </div>
-        <Badge className="confidence-badge font-bold text-sm px-4 py-2">
-          <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-          Elite AI Models Active
-        </Badge>
-      </div>
-
       <ScrollArea className="flex-1 chat-container relative z-10" ref={scrollAreaRef}>
-        <div className="space-y-6">
+        <div className="space-y-6 py-6">
           {messages.map((message) => {
             if (message.type === 'user') {
               return (
@@ -620,7 +564,7 @@ Create your superior meta-synthesis.`;
             return null;
           })}
 
-          {isLoading && messages.every(msg => msg.type !== 'aggregator' && !messages.find(m => m.type === 'ai-group' && (m.content as AIResponse[]).some(r => r.isTyping))) && (
+          {isLoading && messages.every(msg => msg.type !== 'aggregator' && !messages.find(m => m.type === 'ai-group' && Array.isArray(m.content) && m.content.some(r => r.isTyping))) && (
             <div className="loading-container">
               <div className="loading-content">
                 <div className="loading-spinner"></div>
@@ -639,20 +583,23 @@ Create your superior meta-synthesis.`;
         </div>
       </ScrollArea>
 
-      <div className="chat-input-container relative z-10">
-        <form onSubmit={(e) => handleSubmit(e)} className="chat-input-wrapper">
+      <div className="sticky bottom-0 z-20 p-4 md:p-6 bg-background/80 backdrop-blur-md border-t">
+        <form onSubmit={(e) => handleSubmit(e)} className="max-w-3xl mx-auto new-chat-input-wrapper">
+          <Button variant="ghost" size="icon" className="absolute left-3 top-1/2 -translate-y-1/2 new-input-button">
+            <Paperclip className="w-5 h-5 text-muted-foreground" />
+          </Button>
           <Textarea
             ref={textareaRef}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Continue the conversation..."
-            className="chat-input"
+            placeholder="Ask Varkalix AI anything..."
+            className="new-chat-input pr-20 pl-12"
             disabled={isLoading}
           />
           <Button 
             type="submit" 
-            className="glass-send-button"
+            className="absolute right-3 top-1/2 -translate-y-1/2 new-send-button"
             disabled={isLoading || !inputValue.trim()}
           >
             <Send className="w-5 h-5" />

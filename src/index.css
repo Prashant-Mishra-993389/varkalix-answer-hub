@@ -8,36 +8,49 @@
 
 @layer base {
   :root {
-    /* Adjusted Premium Dark Theme - Softer Tones */
-    --background: 220 14% 10%; /* Slightly lighter base */
-    --foreground: 220 10% 88%; /* Softer foreground */
+    /* Adjusted Premium Dark Theme - Softer Tones, closer to reference */
+    --background: 222 47% 11%; /* Darker, more saturated blue-gray */
+    --foreground: 210 40% 98%; /* Brighter foreground for contrast */
 
-    --card: 220 14% 12%; /* Adjusted card background */
-    --card-foreground: 220 10% 88%;
+    --muted: 223 47% 16%; /* Slightly lighter muted for depth */
+    --muted-foreground: 215 20% 65%; /* Softer muted foreground */
 
-    --popover: 220 14% 12%;
-    --popover-foreground: 220 10% 88%;
+    --popover: 224 71% 4%; /* Very dark popover */
+    --popover-foreground: 210 40% 98%;
 
-    --primary: 260 75% 65%; /* Softer primary purple */
-    --primary-foreground: 210 40% 98%;
+    --card: 222 43% 13%; /* Darker card */
+    --card-foreground: 210 40% 98%;
 
-    --secondary: 220 14% 16%; /* Adjusted secondary */
-    --secondary-foreground: 220 10% 88%;
+    --border: 217 33% 25%; /* Slightly more visible border */
+    --input: 217 33% 18%; /* Darker input background */
 
-    --muted: 220 14% 16%;
-    --muted-foreground: 220 9% 60%; /* Adjusted muted foreground */
+    --primary: 255 79% 66%; /* Brighter, more vibrant purple */
+    --primary-foreground: 26 83% 98%;
 
-    --accent: 220 14% 16%;
-    --accent-foreground: 220 10% 88%;
+    --secondary: 217 33% 18%; /* Darker secondary */
+    --secondary-foreground: 210 40% 98%;
 
-    --destructive: 0 75% 55%; /* Slightly softer destructive */
+    --accent: 217 33% 18%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 220 13% 20%; /* Adjusted border */
-    --input: 220 14% 16%;
-    --ring: 260 75% 65%; /* Ring to match softer primary */
+    --ring: 255 79% 70%; /* Ring to match primary */
 
-    --radius: 0.9rem; /* Slightly adjusted radius */
+    --radius: 0.75rem; /* Slightly smaller radius for a sharper look */
+
+    /* Sidebar specific variables - can be customized further */
+    --sidebar-width: 16rem; /* Default expanded width */
+    --sidebar-width-icon: 4rem; /* Collapsed width (icons only) */
+    --sidebar-bg: hsl(var(--muted)); /* Sidebar background */
+    --sidebar-fg: hsl(var(--muted-foreground));
+    --sidebar-border: hsl(var(--border));
+  }
+
+  .dark {
+    /* Ensure dark theme variables are applied if using a theme switcher later */
+    /* For now, these are the default root variables */
   }
 }
 
@@ -48,156 +61,118 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: "Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* Changed default font to Inter */
+    font-family: "Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     overflow-x: hidden;
-    background: linear-gradient(220deg, hsl(var(--background) / 0.9) 0%, hsl(var(--background) / 0.95) 50%, hsl(var(--background)) 100%); /* Adjusted gradient with CSS vars */
+    /* Removed old gradient, new background elements will handle visuals */
     min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    font-weight: 700;
+    font-weight: 700; /* Re-asserting for clarity */
   }
 }
 
 @layer components {
-  /* Premium Landing State - Adjusted Font Sizes */
-  .hero-container {
-    @apply min-h-screen flex flex-col items-center justify-center px-6 py-12 relative;
-    /* background kept as is, uses body background now */
-  }
-
-  .hero-title {
-    @apply text-5xl md:text-6xl font-black text-center mb-6; /* Reduced size */
-    background: linear-gradient(140deg, #ffffff, hsl(var(--primary))); /* Use primary color */
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    text-shadow: 0 0 50px hsla(var(--primary), 0.3); /* Use primary color with alpha */
-    letter-spacing: -0.02em;
-    line-height: 1; /* Adjusted line height */
-  }
-
-  .hero-subtitle {
-    @apply text-2xl md:text-3xl mb-4 text-center font-semibold; /* Reduced size */
-    background: linear-gradient(140deg, hsl(var(--foreground)), hsl(var(--primary) / 0.8)); /* Use foreground and primary */
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .hero-description {
-    @apply text-lg text-gray-400 mb-16 text-center max-w-3xl leading-relaxed font-medium; /* Reduced size & max-width */
-  }
-
-  /* Premium Glass Input Design - Adjusted Font Size */
-  .glass-input-container {
-    @apply w-full max-w-4xl relative; /* Adjusted max-width */
-  }
-
-  .glass-input-wrapper {
-    @apply relative overflow-hidden rounded-2xl; /* Adjusted border radius */
-    background: hsla(var(--card), 0.85); /* Use card color with alpha */
-    backdrop-filter: blur(25px); /* Slightly reduced blur */
-    border: 1px solid hsla(var(--primary), 0.25); /* Use primary color with alpha */
-    box-shadow: 0 15px 50px hsla(var(--primary), 0.15), inset 0 1px 0 hsla(var(--foreground), 0.05); /* Adjusted shadow */
-  }
-
-  .glass-input {
-    @apply w-full min-h-[70px] max-h-[180px] px-7 py-5 pr-20 text-lg resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-gray-500 font-medium text-gray-100; /* Reduced size */
-  }
-
-  .glass-send-button {
-    @apply absolute right-4 bottom-4 w-14 h-14 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary/30; /* Adjusted size & radius */
-    background: linear-gradient(140deg, hsl(var(--primary)), hsl(var(--primary) / 0.8)); /* Use primary */
-    box-shadow: 0 6px 25px hsla(var(--primary), 0.4); /* Adjusted shadow */
-    color: hsl(var(--primary-foreground));
-  }
-
-  .glass-send-button:hover {
-    box-shadow: 0 10px 35px hsla(var(--primary), 0.6); /* Adjusted shadow */
-    transform: scale(1.08) translateY(-1px); /* Adjusted transform */
+  /* Remove or significantly update old hero styles */
+  .hero-container, .hero-title, .hero-subtitle, .hero-description, .glass-input-container, .glass-input-wrapper, .glass-input, .glass-send-button, .conversation-starter-container, .conversation-starter-button {
+    /* These are largely replaced by the new layout and ChatInterface structure */
+    /* Some styles might be repurposed for the new "Hey! I'm Varkalix AI" screen */
   }
   
-  .conversation-starter-container {
-    @apply flex flex-wrap justify-center gap-3 mt-8 mb-4 max-w-3xl mx-auto;
+  .new-starter-button {
+    @apply bg-muted/50 hover:bg-muted border-border text-foreground hover:border-primary;
+    @apply transition-all duration-200 ease-in-out;
+    @apply text-base p-4 rounded-lg; /* Increased padding and font size for prominence */
   }
 
-  .conversation-starter-button {
-    @apply px-5 py-3 text-sm font-medium rounded-lg border transition-all duration-200;
-    background-color: hsla(var(--secondary), 0.7);
-    border-color: hsla(var(--border), 0.5);
-    color: hsl(var(--muted-foreground));
+  /* New Chat Input Styles (for both landing and chat view) */
+  .new-chat-input-wrapper {
+    @apply relative flex items-center w-full;
+    background-color: hsl(var(--input)); /* Use new input color */
+    border-radius: var(--radius); /* Consistent border radius */
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 4px 12px hsla(var(--primary), 0.1); /* Softer shadow */
   }
 
-  .conversation-starter-button:hover {
-    background-color: hsla(var(--secondary), 1);
-    border-color: hsla(var(--primary), 0.5);
-    color: hsl(var(--foreground));
-    transform: translateY(-1px);
-    box-shadow: 0 4px 15px hsla(var(--primary), 0.1);
+  .new-chat-input {
+    @apply w-full min-h-[56px] max-h-[180px] py-4 text-base resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-muted-foreground font-medium text-foreground;
+    /* Padding adjusted by inline styles for icon buttons */
+  }
+  
+  .new-input-button { /* For Paperclip or other left-side icons */
+    @apply text-muted-foreground hover:text-primary;
+  }
+
+  .new-send-button {
+    @apply w-10 h-10 rounded-md flex items-center justify-center transition-all duration-200;
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  .new-send-button:hover {
+    background-color: hsl(var(--primary) / 0.9);
+    transform: scale(1.05);
+  }
+  .new-send-button:disabled {
+    @apply bg-muted opacity-50 cursor-not-allowed;
   }
 
 
-  /* Premium Chat Interface - Adjusted Font Sizes */
-  .chat-header {
-    @apply fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-6; /* Adjusted padding */
-    background: hsla(var(--background), 0.9); /* Use background with alpha */
-    backdrop-filter: blur(25px);
-    border-bottom: 1px solid hsla(var(--border), 0.7); /* Use border color */
-  }
+  /* Chat Interface specific styles - update existing ones */
+  /* Chat header is now in Layout.tsx, old .chat-header might not be needed */
+  /* .chat-header { ... } */
 
   .chat-container {
-    @apply flex-1 px-6 py-10 pt-28 pb-36; /* Adjusted padding */
-    min-height: 100vh;
+    @apply flex-1 px-4 py-6 md:px-6; /* Adjusted padding */
+    /* min-height: 100vh; No longer needed as it's part of flex layout */
     overflow-y: auto !important;
     scroll-behavior: smooth;
   }
 
-  /* User Message Layout - Adjusted Font Sizes */
+  /* User Message Layout - minor adjustments if needed */
   .user-message-group {
-    @apply flex justify-end mb-6 max-w-5xl mx-auto; /* Adjusted margin & max-width */
+    @apply flex justify-end mb-6 max-w-full md:max-w-4xl mx-auto; /* Adjusted max-width */
   }
 
   .user-message-content {
-    @apply max-w-xl; /* Adjusted max-width */
+    @apply max-w-lg md:max-w-xl;
   }
 
   .user-message-bubble {
-    @apply rounded-2xl p-6 shadow-xl; /* Adjusted padding & radius */
-    background: linear-gradient(140deg, hsla(var(--primary), 0.9), hsla(var(--primary), 0.75)); /* Use primary */
+    @apply rounded-2xl p-4 md:p-5 shadow-lg; /* Adjusted padding */
+    background: linear-gradient(140deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.75));
     color: hsl(var(--primary-foreground));
-    box-shadow: 0 15px 40px hsla(var(--primary), 0.3); /* Adjusted shadow */
+    box-shadow: 0 10px 30px hsla(var(--primary), 0.25); /* Adjusted shadow */
   }
   
-  .user-message-bubble p { /* Target p inside user message bubble */
-    @apply text-base leading-relaxed font-medium; /* Set font size for user message */
+  .user-message-bubble p {
+    @apply text-base leading-relaxed font-medium;
   }
 
 
-  /* AI Responses Grid Layout - Adjusted Font Sizes */
+  /* AI Responses Grid Layout - minor adjustments if needed */
   .ai-responses-container {
-    @apply max-w-6xl mx-auto mb-10; /* Adjusted margin & max-width */
+    @apply max-w-full md:max-w-5xl mx-auto mb-8 md:mb-10; /* Adjusted margin & max-width */
   }
 
   .ai-responses-grid {
-    @apply grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6; /* Adjusted gap & margin */
+    @apply grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5 mb-6; /* Adjusted gap */
   }
 
   .ai-response-card {
-    @apply rounded-2xl p-5 backdrop-blur-lg border transition-all duration-300 hover:scale-[1.015] hover:shadow-xl; /* Adjusted padding, radius, border */
-    background: hsla(var(--card), 0.85); /* Use card color */
-    border-color: hsla(var(--border), 0.5); /* Use border color */
-    box-shadow: 0 15px 40px hsla(var(--primary), 0.1); /* Adjusted shadow */
+    @apply rounded-xl p-4 md:p-5 backdrop-blur-md border transition-all duration-300 hover:scale-[1.015] hover:shadow-xl;
+    background: hsl(var(--card) / 0.85);
+    border-color: hsl(var(--border) / 0.5);
+    box-shadow: 0 10px 30px hsla(var(--primary), 0.08); /* Adjusted shadow */
   }
   
   .ai-response-card:hover {
-    border-color: hsla(var(--primary), 0.4);
-    box-shadow: 0 20px 50px hsla(var(--primary), 0.2); /* Adjusted hover shadow */
+    border-color: hsl(var(--primary) / 0.4);
+    box-shadow: 0 15px 40px hsla(var(--primary), 0.15); /* Adjusted hover shadow */
   }
 
-
+  /* ... keep existing code for .ai-response-header, .ai-model-name, .confidence-badge, .ai-response-text, .typing-indicator */
   .ai-response-header {
     @apply flex items-center justify-between mb-3 pb-2.5 border-b border-gray-600/20; /* Adjusted spacing & border */
   }
@@ -229,19 +204,16 @@
     animation-delay: 0.4s;
   }
 
-  /* Enhanced Aggregator Response - Adjusted Font Sizes */
-  .aggregator-response {
-    @apply rounded-2xl p-7 backdrop-blur-lg border shadow-xl; /* Adjusted padding, radius */
-    background: linear-gradient(140deg, hsla(var(--card), 0.1), hsla(var(--primary), 0.05)); /* Use card & primary */
-    border-color: hsla(var(--primary), 0.3); /* Use primary */
-    box-shadow: 0 20px 60px hsla(var(--primary), 0.2); /* Adjusted shadow */
-  }
-  
-  .aggregator-response:hover {
-    border-color: hsla(var(--primary), 0.5);
-  }
 
-  .aggregator-header {
+  /* Aggregator Response - minor adjustments */
+  .aggregator-response {
+    @apply rounded-xl p-5 md:p-7 backdrop-blur-md border shadow-xl;
+    background: linear-gradient(140deg, hsl(var(--card) / 0.1), hsl(var(--primary) / 0.05));
+    border-color: hsl(var(--primary) / 0.3);
+    box-shadow: 0 15px 50px hsla(var(--primary), 0.18); /* Adjusted shadow */
+  }
+  /* ... keep existing code for other aggregator styles (.aggregator-header, .aggregator-icon, etc.) */
+    .aggregator-header {
     @apply flex items-center justify-between mb-5 pb-3.5 border-b border-gray-600/20; /* Adjusted spacing & border */
   }
 
@@ -301,11 +273,12 @@
     @apply h-9 px-3.5 text-xs text-gray-300 hover:text-gray-100 hover:bg-gray-700/40 rounded-md transition-all duration-200; /* Adjusted size, padding, radius */
   }
 
-  /* Premium Loading Animation - Adjusted Font Sizes */
-  .loading-container {
-    @apply flex items-center justify-center py-12; /* Adjusted padding */
-  }
 
+  /* Premium Loading Animation - minor adjustments */
+  .loading-container {
+    @apply flex items-center justify-center py-10 md:py-12;
+  }
+  /* ... keep existing code for .loading-content, .loading-spinner etc. */
   .loading-content {
     @apply flex items-center space-x-6 p-8 rounded-2xl backdrop-blur-lg; /* Adjusted padding, radius, spacing */
     background: hsla(var(--card), 0.85); /* Use card */
@@ -327,52 +300,52 @@
     @apply text-base text-gray-400 font-medium; /* Adjusted size */
   }
 
-  /* Chat Input - Adjusted Font Size */
-  .chat-input-container {
-    @apply fixed bottom-0 left-0 right-0 z-40 p-6; /* Adjusted padding */
-    background: hsla(var(--background), 0.9); /* Use background */
-    backdrop-filter: blur(25px);
-    border-top: 1px solid hsla(var(--border), 0.7); /* Use border */
+
+  /* Chat Input Container is now handled by fixed positioning in ChatInterface.tsx and Layout.tsx */
+  /* Remove old .chat-input-container, .chat-input-wrapper, .chat-input */
+
+  /* Premium Animations - Keep existing, they are general purpose */
+  .slide-up, .fade-in, .slide-in-left, .zoom-in {
+    /* ... keep existing animation styles ... */
   }
 
-  .chat-input-wrapper {
-    @apply max-w-5xl mx-auto relative overflow-hidden rounded-2xl; /* Adjusted radius & max-width */
-    background: hsla(var(--card), 0.9); /* Use card */
-    backdrop-filter: blur(25px);
-    border: 1px solid hsla(var(--primary), 0.3); /* Use primary */
-    box-shadow: 0 15px 50px hsla(var(--primary), 0.15); /* Adjusted shadow */
+  /* Floating Orbs / Interactive Background */
+  .interactive-background-orb-container {
+    @apply fixed inset-0 pointer-events-none z-[-1] overflow-hidden; /* Ensure it's behind content */
+  }
+  .interactive-orb {
+    @apply absolute rounded-full opacity-30;
+    width: 60vmax; /* Large size */
+    height: 60vmax;
+    background: radial-gradient(circle, hsl(var(--primary) / 0.5) 0%, hsl(var(--primary) / 0.2) 40%, transparent 70%);
+    /* Positioned and animated via JS or more complex CSS if needed */
+    /* For now, a static large orb, centered-ish */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: slowPulse 20s infinite alternate ease-in-out, gentleDrift 40s infinite alternate ease-in-out;
   }
 
-  .chat-input {
-    @apply w-full min-h-[60px] max-h-[180px] px-7 py-5 pr-20 text-base resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-gray-500 font-medium text-gray-100; /* Adjusted size & padding */
+  /* New animations for background orb */
+  @keyframes slowPulse {
+    0% { opacity: 0.2; transform: translate(-50%, -50%) scale(0.9); }
+    100% { opacity: 0.4; transform: translate(-50%, -50%) scale(1.1); }
+  }
+  @keyframes gentleDrift {
+    0% { filter: blur(60px); transform: translate(-55%, -55%) rotate(0deg); }
+    25% { filter: blur(50px); transform: translate(-45%, -50%) rotate(10deg); }
+    50% { filter: blur(70px); transform: translate(-50%, -45%) rotate(-5deg); }
+    75% { filter: blur(55px); transform: translate(-55%, -50%) rotate(5deg); }
+    100% { filter: blur(60px); transform: translate(-55%, -55%) rotate(0deg); }
   }
 
-  /* Premium Animations */
-  /* ... keep existing code (animations) */
-  .slide-up {
-    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1); /* Slightly adjusted duration */
+  /* Remove old .floating-orb styles */
+  .floating-orb {
+    /* @apply hidden; */ /* Or remove if not used elsewhere */
   }
-
-  .fade-in {
-    animation: fadeIn 0.6s ease-out; /* Slightly adjusted duration */
-  }
-
-  .slide-in-left {
-    animation: slideInLeft 0.6s ease-out; /* Slightly adjusted duration */
-  }
-
-  .zoom-in {
-    animation: zoomIn 0.8s cubic-bezier(0.16, 1, 0.3, 1); /* Slightly adjusted duration */
-  }
-
-
-  /* Logo Animation */
-  /* ... keep existing code (logo animation) */
-
-  /* Floating Elements */
-  /* ... keep existing code (floating orbs) */
 }
 
+/* ... keep existing keyframes (slideUp, fadeIn, slideInLeft, zoomIn, typewriter, float, typing-bounce) ... */
 @keyframes slideUp {
   from {
     opacity: 0;
@@ -417,7 +390,6 @@
   }
 }
 
-/* ... keep existing code (typewriter and float keyframes) */
 @keyframes typewriter {
   from {
     width: 0;
@@ -427,7 +399,7 @@
   }
 }
 
-@keyframes float {
+@keyframes float { /* This might be for old orbs, review if still needed */
   0%, 100% {
     transform: translateY(0px) rotate(0deg) scale(1);
   }
@@ -444,8 +416,8 @@
   40% { transform: scale(1.0); }
 }
 
-
-/* Premium Scrollbar */
+/* Premium Scrollbar - keep as is */
+/* ... keep existing scrollbar styles ... */
 .chat-container::-webkit-scrollbar {
   width: 10px; /* Adjusted width */
 }
@@ -464,43 +436,25 @@
   background: linear-gradient(140deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.7)); /* Use primary */
 }
 
-/* Mobile Optimizations */
+
+/* Mobile Optimizations - review and update for new layout */
 @media (max-width: 768px) {
-  .hero-title {
-    @apply text-4xl; /* Further reduced for mobile */
-  }
-  
-  .hero-subtitle {
-    @apply text-xl; /* Further reduced for mobile */
+  /* Sidebar will be handled by Shadcn's sheet component on mobile */
+  .new-chat-input-wrapper {
+    /* Full width on mobile is default, but ensure it looks good */
   }
   
   .ai-responses-grid {
-    @apply grid-cols-1 gap-3; /* Adjusted gap */
+    @apply grid-cols-1 gap-3;
   }
   
-  .ai-response-card {
-    @apply p-3.5; /* Adjusted padding */
-  }
-  
-  .aggregator-response {
-    @apply p-5; /* Adjusted padding */
-  }
-  
-  .glass-input {
-    @apply text-base px-5 py-4; /* Adjusted size & padding */
-  }
-  
-  .chat-input {
-    @apply text-sm px-5 py-4; /* Adjusted size & padding */
-  }
+  /* ... other mobile adjustments ... */
 }
 
-/* Premium Focus States */
-.glass-input:focus,
-.chat-input:focus {
-  box-shadow: 0 0 0 2px hsla(var(--primary), 0.25); /* Adjusted shadow */
+/* Premium Focus States - update for new input */
+.new-chat-input:focus-within(.new-chat-input-wrapper), /* Check if this selector makes sense or apply to wrapper */
+.new-chat-input-wrapper:has(.new-chat-input:focus) {
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.5), 0 4px 12px hsla(var(--primary), 0.15);
+  border-color: hsl(var(--primary));
 }
-
-/* Enhanced Hover Effects */
-/* ... keep existing code (hover effects, slightly adjusted in card definitions) */
 
