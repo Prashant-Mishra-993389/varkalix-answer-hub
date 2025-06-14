@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -261,7 +262,16 @@ const ChatInterface: React.FC = () => {
 
       setMessages(prev => [...prev, aiGroupMessage]);
 
-      const aiPromises = AI_MODELS.map(model => callAI(userMessage.content as string, model.id));
+      // Stagger API calls to avoid rate limits
+      const aiPromises = AI_MODELS.map((model, index) => 
+        new Promise<Awaited<ReturnType<typeof callAI>>>(resolve => 
+          setTimeout(async () => {
+            const result = await callAI(userMessage.content as string, model.id);
+            resolve(result);
+          }, index * 350) // 350ms stagger between requests
+        )
+      );
+
       const results = await Promise.all(aiPromises);
 
       // Check if any model hit a rate limit
