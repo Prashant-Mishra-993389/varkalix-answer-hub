@@ -24,7 +24,7 @@ interface AIResponse {
   isTyping?: boolean;
 }
 
-// Updated AI_MODELS - reduced to 2 to optimize API usage
+// Updated AI_MODELS - now with Gemma
 const AI_MODELS = [
   { 
     id: 'mistralai/mistral-small-3.1-24b-instruct:free', 
@@ -39,6 +39,13 @@ const AI_MODELS = [
     icon: Search,
     color: 'hsl(200 75% 60%)',
     description: 'Deep analytical insights'
+  },
+  { 
+    id: 'google/gemma-3n-e4b-it:free',
+    name: 'Gemma', 
+    icon: Sparkles,
+    color: 'hsl(45 90% 55%)',
+    description: 'Balanced and versatile'
   }
 ];
 
