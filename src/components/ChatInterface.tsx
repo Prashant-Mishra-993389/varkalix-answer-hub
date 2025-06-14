@@ -396,7 +396,7 @@ Create your superior meta-synthesis.`;
             toast({
                 title: "Meta-Aggregator Error",
                 description: "Failed to synthesize responses, showing fallback. " + aggregatedResult.response,
-                variant: "warning"
+                variant: "destructive"
             });
         }
 
