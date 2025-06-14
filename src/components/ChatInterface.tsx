@@ -42,7 +42,7 @@ const AI_MODELS = [
   }
 ];
 
-const OPENROUTER_API_KEY = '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';
+const OPENROUTER_API_KEY = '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';
 
 // Adjusted Conversation Starters based on the image in previous interactions
 const CONVERSATION_STARTERS = [
