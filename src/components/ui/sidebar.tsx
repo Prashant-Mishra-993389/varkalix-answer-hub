@@ -258,29 +258,44 @@ const Sidebar = React.forwardRef<
 Sidebar.displayName = "Sidebar"
 
 const SidebarTrigger = React.forwardRef<
-  React.ElementRef<typeof Button>,
-  React.ComponentProps<typeof Button>
->(({ className, onClick, ...props }, ref) => {
-  const { toggleSidebar } = useSidebar()
+  HTMLButtonElement,
+  Omit<React.ComponentPropsWithoutRef<typeof Button>, "asChild"> & { asChild?: boolean }
+>(({
+  className,
+  variant = "ghost", // Default variant for the trigger
+  size = "icon",     // Default size for the trigger
+  asChild = false,
+  onClick,           // User-provided onClick
+  children,          // Children from the user of SidebarTrigger
+  ...props
+}, ref) => {
+  const { toggleSidebar } = useSidebar();
+  const Comp = asChild ? Slot : Button;
+
+  const buttonContent = asChild ? children : (
+    <>
+      <PanelLeft />
+      <span className="sr-only">Toggle Sidebar</span>
+    </>
+  );
 
   return (
-    <Button
+    <Comp
       ref={ref}
       data-sidebar="trigger"
-      variant="ghost"
-      size="icon"
-      className={cn("h-7 w-7", className)}
+      variant={variant} // Pass variant and size; Slot forwards if child accepts.
+      size={size}
+      className={cn(asChild ? "" : "h-7 w-7", className)} // Base style for default, child can override.
       onClick={(event) => {
-        onClick?.(event)
-        toggleSidebar()
+        onClick?.(event); // Call user's onClick if provided
+        toggleSidebar();  // Always call internal toggle
       }}
       {...props}
     >
-      <PanelLeft />
-      <span className="sr-only">Toggle Sidebar</span>
-    </Button>
-  )
-})
+      {buttonContent}
+    </Comp>
+  );
+});
 SidebarTrigger.displayName = "SidebarTrigger"
 
 const SidebarRail = React.forwardRef<
@@ -321,7 +336,7 @@ const SidebarInset = React.forwardRef<
       ref={ref}
       className={cn(
         "relative flex min-h-svh flex-1 flex-col bg-background",
-        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
+        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
         className
       )}
       {...props}

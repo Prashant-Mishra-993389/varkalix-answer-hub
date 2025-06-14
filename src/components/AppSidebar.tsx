@@ -34,8 +34,8 @@ const AppSidebar = () => {
 
   return (
     <Sidebar
-      variant="sidebar" // Default variant, can be 'floating' or 'inset'
-      collapsible="icon" // Collapses to icons
+      variant="sidebar"
+      collapsible="icon"
       className="border-r bg-muted/40"
     >
       <SidebarHeader className="p-4 flex justify-between items-center">
@@ -45,8 +45,9 @@ const AppSidebar = () => {
         {open && (
           <img src="/logo-full.svg" alt="Varkalix AI" className="h-8" />
         )}
+        {/* Updated SidebarTrigger usage: removed onClick from child Button */}
         <SidebarTrigger asChild className="hidden md:flex">
-           <Button variant="ghost" size="icon" onClick={toggleSidebar}>
+           <Button variant="ghost" size="icon"> {/* onClick={toggleSidebar} removed */}
             <PanelLeft className="h-5 w-5" />
           </Button>
         </SidebarTrigger>
