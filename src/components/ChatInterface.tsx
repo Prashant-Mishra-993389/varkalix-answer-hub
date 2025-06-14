@@ -4,7 +4,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Send, ArrowUp, Copy, ThumbsUp, ThumbsDown, Bot, User, Sparkles, Brain, Search, Target, Zap, type LucideProps } from 'lucide-react';
+import { Send, ArrowUp, Copy, ThumbsUp, Brain, Search, Target, Zap, Sparkles, type LucideProps } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -20,8 +20,9 @@ interface AIResponse {
   model: string;
   response: string;
   confidence: number;
-  icon: React.FC<LucideProps>; // Changed from React.ComponentType
+  icon: React.FC<LucideProps>;
   color: string;
+  isTyping?: boolean;
 }
 
 const AI_MODELS = [
@@ -29,21 +30,21 @@ const AI_MODELS = [
     id: 'microsoft/phi-4-reasoning-plus:free', 
     name: 'Phi-4 Reasoning', 
     icon: Brain,
-    color: '#7c65a1',
+    color: 'hsl(var(--primary))',
     description: 'Advanced reasoning and logic'
   },
   { 
     id: 'mistralai/mistral-small-3.1-24b-instruct:free', 
     name: 'Mistral AI', 
     icon: Zap,
-    color: '#a855f7',
+    color: 'hsl(var(--primary))',
     description: 'Fast and efficient processing'
   },
   { 
     id: 'deepseek/deepseek-r1-0528:free', 
     name: 'DeepSeek', 
     icon: Search,
-    color: '#8b5cf6',
+    color: 'hsl(var(--primary))',
     description: 'Deep analytical insights'
   }
 ];
@@ -52,11 +53,18 @@ const AGGREGATOR_MODEL = {
   id: 'meta-llama/llama-3.3-70b-instruct:free',
   name: 'Llama Meta-Intelligence',
   icon: Target,
-  color: '#7c65a1',
+  color: 'hsl(var(--primary))',
   description: 'Elite synthesis engine'
 };
 
 const OPENROUTER_API_KEY = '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';
+
+const CONVERSATION_STARTERS = [
+  "Explain quantum computing in simple terms.",
+  "What are the latest advancements in AI?",
+  "Suggest three healthy dinner recipes.",
+  "Write a short poem about space."
+];
 
 const ChatInterface = () => {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -87,13 +95,24 @@ const ChatInterface = () => {
     let currentText = '';
     let index = 0;
     
+    setMessages(prev => prev.map(msg => {
+      if (msg.id === messageId && Array.isArray(msg.content)) {
+        const updatedContent = [...msg.content];
+        updatedContent[responseIndex] = { ...updatedContent[responseIndex], isTyping: true, response: '' };
+        return { ...msg, content: updatedContent };
+      }
+      return msg;
+    }));
+    
     const typeInterval = setInterval(() => {
       if (index < text.length) {
         currentText += text[index];
         setMessages(prev => prev.map(msg => {
           if (msg.id === messageId && Array.isArray(msg.content)) {
             const updatedContent = [...msg.content];
-            updatedContent[responseIndex] = { ...updatedContent[responseIndex], response: currentText };
+            if (updatedContent[responseIndex]) {
+                updatedContent[responseIndex] = { ...updatedContent[responseIndex], response: currentText };
+            }
             return { ...msg, content: updatedContent };
           }
           return msg;
@@ -101,9 +120,19 @@ const ChatInterface = () => {
         index++;
       } else {
         clearInterval(typeInterval);
+        setMessages(prev => prev.map(msg => {
+            if (msg.id === messageId && Array.isArray(msg.content)) {
+                const updatedContent = [...msg.content];
+                if (updatedContent[responseIndex]) {
+                    updatedContent[responseIndex] = { ...updatedContent[responseIndex], isTyping: false };
+                }
+                return { ...msg, content: updatedContent };
+            }
+            return msg;
+        }));
         callback();
       }
-    }, 15); // Typewriter speed
+    }, 15);
   };
 
   const filterPhiResponse = (response: string): string => {
@@ -240,21 +269,22 @@ Create your superior meta-synthesis.`;
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputValue.trim() || isLoading) return;
+  const handleSubmit = async (e: React.FormEvent | null, starterQuery?: string) => {
+    if (e) e.preventDefault();
+    const query = starterQuery || inputValue;
+    if (!query.trim() || isLoading) return;
 
     const userMessage: Message = {
       id: `user-${Date.now()}`,
       type: 'user',
-      content: inputValue.trim(),
+      content: query.trim(),
       timestamp: new Date()
     };
 
     setMessages(prev => [...prev, userMessage]);
-    setInputValue('');
+    if (!starterQuery) setInputValue(''); // Clear input if not from starter
     setIsLoading(true);
-    setIsStarted(true);
+    if (!isStarted) setIsStarted(true);
 
     try {
       const aiGroupId = `ai-group-${Date.now()}`;
@@ -262,8 +292,9 @@ Create your superior meta-synthesis.`;
         model: model.name,
         response: '',
         confidence: 0,
-        icon: model.icon, // This should now be React.FC<LucideProps>
-        color: model.color
+        icon: model.icon,
+        color: model.color,
+        isTyping: true
       }));
 
       const aiGroupMessage: Message = {
@@ -271,7 +302,6 @@ Create your superior meta-synthesis.`;
         type: 'ai-group',
         content: initialAIResponses,
         timestamp: new Date(),
-        isTyping: true
       };
 
       setMessages(prev => [...prev, aiGroupMessage]);
@@ -279,30 +309,50 @@ Create your superior meta-synthesis.`;
       const aiPromises = AI_MODELS.map(model => callAI(userMessage.content as string, model.id));
       const results = await Promise.all(aiPromises);
 
+      // Start typewriter for each AI response
       results.forEach((result, index) => {
         setTimeout(() => {
           typewriterEffect(result.response, aiGroupId, index, () => {
+            // Callback after typing for this model is done
             setMessages(prev => prev.map(msg => {
               if (msg.id === aiGroupId && Array.isArray(msg.content)) {
                 const updatedContent = [...msg.content];
-                updatedContent[index].confidence = result.confidence;
-                // Ensure icon compatibility if it's part of updatedContent[index] being spread
-                // updatedContent[index] = { ...updatedContent[index], confidence: result.confidence };
+                if (updatedContent[index]) {
+                    updatedContent[index] = { 
+                        ...updatedContent[index], 
+                        confidence: result.confidence,
+                        isTyping: false
+                    };
+                }
                 return { ...msg, content: updatedContent };
               }
               return msg;
             }));
           });
-        }, index * 50); // Stagger typewriter start
+        }, index * 100); // Stagger typewriter start slightly more
       });
-
+      
+      // Wait for all individual AI responses to complete their typing animation or a timeout
+      // This part determines when the aggregator runs.
+      // We need a more robust way if typewriters have very different lengths.
+      // For now, a fixed delay after all promises resolve.
+      const maxTypewriterDelay = AI_MODELS.length * 100 + (400 * 15); // Approx max_tokens * char_interval
+      
       setTimeout(async () => {
         const finalAIResponses: AIResponse[] = results.map((result, index) => ({
           model: AI_MODELS[index].name,
           response: result.response,
           confidence: result.confidence,
-          icon: AI_MODELS[index].icon, // This should now be React.FC<LucideProps>
-          color: AI_MODELS[index].color
+          icon: AI_MODELS[index].icon,
+          color: AI_MODELS[index].color,
+          isTyping: false
+        }));
+
+        setMessages(prev => prev.map(msg => { // Update message state with final responses before aggregator
+            if (msg.id === aiGroupId && Array.isArray(msg.content)) {
+                return { ...msg, content: finalAIResponses };
+            }
+            return msg;
         }));
 
         const aggregatedResult = await callMetaAggregator(userMessage.content as string, finalAIResponses);
@@ -318,7 +368,7 @@ Create your superior meta-synthesis.`;
 
         setMessages(prev => [...prev, aggregatorMessage]);
         setIsLoading(false);
-      }, 500); // Delay for aggregator after individual AIs type out
+      }, Math.min(maxTypewriterDelay, 3000)); // Delay for aggregator
 
     } catch (error) {
       console.error('Processing error:', error);
@@ -328,13 +378,26 @@ Create your superior meta-synthesis.`;
         variant: "destructive"
       });
       setIsLoading(false);
+       // Reset typing states on error
+      setMessages(prev => prev.map(msg => {
+        if (msg.type === 'ai-group' && Array.isArray(msg.content)) {
+            const updatedContent = msg.content.map(resp => ({...resp, isTyping: false}));
+            return {...msg, content: updatedContent};
+        }
+        return msg;
+      }));
     }
+  };
+
+  const handleStarterClick = (query: string) => {
+    setInputValue(query); // Optionally set input value for visibility
+    handleSubmit(null, query);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSubmit(e);
+      handleSubmit(e as unknown as React.FormEvent); // Cast to satisfy handleSubmit
     }
   };
 
@@ -360,7 +423,7 @@ Create your superior meta-synthesis.`;
         <FloatingOrbs />
         
         <div className="hero-container relative z-10">
-          <div className="text-center mb-24">
+          <div className="text-center mb-16">
             <h1 className="hero-title">Varkalix AI</h1>
             <p className="hero-subtitle">Elite Multi-AI Intelligence Platform</p>
             <p className="hero-description">
@@ -370,7 +433,7 @@ Create your superior meta-synthesis.`;
           </div>
 
           <div className="glass-input-container">
-            <form onSubmit={handleSubmit} className="glass-input-wrapper">
+            <form onSubmit={(e) => handleSubmit(e)} className="glass-input-wrapper">
               <Textarea
                 ref={textareaRef}
                 value={inputValue}
@@ -385,10 +448,22 @@ Create your superior meta-synthesis.`;
                 className="glass-send-button"
                 disabled={isLoading || !inputValue.trim()}
               >
-                <ArrowUp className="w-7 h-7" />
+                <ArrowUp className="w-6 h-6" />
               </Button>
             </form>
-            <div className="text-center mt-6 text-lg text-gray-400 font-medium">
+            <div className="conversation-starter-container">
+              {CONVERSATION_STARTERS.map((starter, index) => (
+                <button 
+                  key={index} 
+                  onClick={() => handleStarterClick(starter)}
+                  className="conversation-starter-button"
+                  disabled={isLoading}
+                >
+                  {starter}
+                </button>
+              ))}
+            </div>
+            <div className="text-center mt-4 text-sm text-gray-400 font-medium">
               Powered by Phi-4, Mistral, DeepSeek + Llama Meta-Synthesis
             </div>
           </div>
@@ -403,8 +478,8 @@ Create your superior meta-synthesis.`;
       
       <div className="chat-header relative z-10">
         <div className={`transition-all duration-1200 ${isStarted ? 'logo-slide-up' : ''}`}>
-          <h1 className="text-4xl font-black" style={{
-            background: 'linear-gradient(140deg, #fff, #7c65a1)',
+          <h1 className="text-3xl font-black" style={{
+            background: 'linear-gradient(140deg, #fff, hsl(var(--primary)))',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text'
@@ -412,21 +487,21 @@ Create your superior meta-synthesis.`;
             Varkalix AI
           </h1>
         </div>
-        <Badge className="confidence-badge font-bold text-base px-6 py-3">
-          <Sparkles className="w-4 h-4 mr-2" />
+        <Badge className="confidence-badge font-bold text-sm px-4 py-2">
+          <Sparkles className="w-3.5 h-3.5 mr-1.5" />
           Elite AI Models Active
         </Badge>
       </div>
 
       <ScrollArea className="flex-1 chat-container relative z-10" ref={scrollAreaRef}>
-        <div className="space-y-8">
+        <div className="space-y-6">
           {messages.map((message) => {
             if (message.type === 'user') {
               return (
                 <div key={message.id} className="user-message-group slide-up">
                   <div className="user-message-content">
                     <div className="user-message-bubble">
-                      <p className="text-lg font-medium leading-relaxed">{message.content as string}</p>
+                      <p>{message.content as string}</p>
                     </div>
                   </div>
                 </div>
@@ -438,34 +513,41 @@ Create your superior meta-synthesis.`;
                 <div key={message.id} className="ai-responses-container slide-in-left">
                   <div className="ai-responses-grid">
                     {message.content.map((aiResponse, index) => {
-                      const IconComponent = aiResponse.icon; // IconComponent is now React.FC<LucideProps>
+                      const IconComponent = aiResponse.icon;
                       return (
                         <div key={index} className="ai-response-card">
                           <div className="ai-response-header">
-                            <div className="flex items-center space-x-3">
-                              {/* The 'className' prop should now be valid for IconComponent */}
-                              <IconComponent className="w-5 h-5" color={aiResponse.color} />
+                            <div className="flex items-center space-x-2.5">
+                              <IconComponent className="w-4 h-4" style={{ color: aiResponse.color }} />
                               <span className="ai-model-name">{aiResponse.model}</span>
                             </div>
-                            {aiResponse.confidence > 0 && (
+                            {aiResponse.confidence > 0 && !aiResponse.isTyping && (
                               <Badge className="confidence-badge">
                                 {aiResponse.confidence}%
                               </Badge>
                             )}
                           </div>
                           <div className="ai-response-text">
-                            {aiResponse.response || '...'}
+                            {aiResponse.isTyping ? (
+                              <div className="typing-indicator flex items-center h-full">
+                                <span></span><span></span><span></span>
+                              </div>
+                            ) : (
+                              aiResponse.response || '...'
+                            )}
                           </div>
-                          <div className="flex justify-end space-x-2 mt-4 pt-3 border-t border-gray-600/30">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => copyToClipboard(aiResponse.response)}
-                              className="h-8 w-8 p-0 hover:bg-gray-700/50"
-                            >
-                              <Copy className="w-4 h-4" />
-                            </Button>
-                          </div>
+                          {!aiResponse.isTyping && aiResponse.response && (
+                            <div className="flex justify-end space-x-1.5 mt-3 pt-2.5 border-t border-gray-600/15">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => copyToClipboard(aiResponse.response)}
+                                className="h-7 w-7 p-0 hover:bg-gray-700/30"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </Button>
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -475,15 +557,14 @@ Create your superior meta-synthesis.`;
             }
 
             if (message.type === 'aggregator') {
-              const AggregatorIcon = AGGREGATOR_MODEL.icon; // AGGREGATOR_MODEL.icon is 'Target' from lucide-react
+              const AggregatorIcon = AGGREGATOR_MODEL.icon;
               return (
                 <div key={message.id} className="ai-responses-container zoom-in">
                   <div className="aggregator-response">
                     <div className="aggregator-header">
-                      <div className="flex items-center space-x-4">
+                      <div className="flex items-center space-x-3.5">
                         <div className="aggregator-icon">
-                           {/* 'color' prop should be valid for AggregatorIcon */}
-                          <AggregatorIcon className="w-7 h-7" color={AGGREGATOR_MODEL.color} />
+                          <AggregatorIcon className="w-6 h-6" style={{color: AGGREGATOR_MODEL.color }} />
                         </div>
                         <div>
                           <span className="aggregator-title">🎯 Elite Meta-Synthesis</span>
@@ -491,7 +572,7 @@ Create your superior meta-synthesis.`;
                         </div>
                       </div>
                       {message.confidence && (
-                        <div className="flex items-center space-x-3">
+                        <div className="flex items-center space-x-2.5">
                           <Badge className="confidence-badge-large">
                             {message.confidence}% confidence
                           </Badge>
@@ -510,7 +591,7 @@ Create your superior meta-synthesis.`;
                     {message.reasoning && (
                       <div className="aggregator-reasoning">
                         <div className="reasoning-label">
-                          <Brain className="w-4 h-4 mr-2" />
+                          <Brain className="w-3.5 h-3.5 mr-1.5" />
                           Analysis Framework
                         </div>
                         <p className="reasoning-text">{message.reasoning}</p>
@@ -523,11 +604,11 @@ Create your superior meta-synthesis.`;
                         onClick={() => copyToClipboard(message.content as string)}
                         className="action-button"
                       >
-                        <Copy className="w-4 h-4 mr-2" />
+                        <Copy className="w-3.5 h-3.5 mr-1.5" />
                         Copy
                       </Button>
                       <Button variant="ghost" size="sm" className="action-button">
-                        <ThumbsUp className="w-4 h-4 mr-2" />
+                        <ThumbsUp className="w-3.5 h-3.5 mr-1.5" />
                         Like
                       </Button>
                     </div>
@@ -539,17 +620,17 @@ Create your superior meta-synthesis.`;
             return null;
           })}
 
-          {isLoading && (
+          {isLoading && messages.every(msg => msg.type !== 'aggregator' && !messages.find(m => m.type === 'ai-group' && (m.content as AIResponse[]).some(r => r.isTyping))) && (
             <div className="loading-container">
               <div className="loading-content">
                 <div className="loading-spinner"></div>
                 <div>
                   <div className="loading-title">
-                    <Sparkles className="w-6 h-6 inline mr-2" />
+                    <Sparkles className="w-5 h-5 inline mr-1.5" />
                     Elite AI Processing
                   </div>
                   <div className="loading-subtitle">
-                    Parallel analysis across multiple systems
+                    Synthesizing insights...
                   </div>
                 </div>
               </div>
@@ -559,7 +640,7 @@ Create your superior meta-synthesis.`;
       </ScrollArea>
 
       <div className="chat-input-container relative z-10">
-        <form onSubmit={handleSubmit} className="chat-input-wrapper">
+        <form onSubmit={(e) => handleSubmit(e)} className="chat-input-wrapper">
           <Textarea
             ref={textareaRef}
             value={inputValue}
@@ -574,7 +655,7 @@ Create your superior meta-synthesis.`;
             className="glass-send-button"
             disabled={isLoading || !inputValue.trim()}
           >
-            <Send className="w-6 h-6" />
+            <Send className="w-5 h-5" />
           </Button>
         </form>
       </div>

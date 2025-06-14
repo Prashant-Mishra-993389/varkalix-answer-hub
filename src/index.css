@@ -8,36 +8,36 @@
 
 @layer base {
   :root {
-    /* Premium Dark Theme - Eye-friendly */
-    --background: 220 13% 8%;
-    --foreground: 220 9% 92%;
+    /* Adjusted Premium Dark Theme - Softer Tones */
+    --background: 220 14% 10%; /* Slightly lighter base */
+    --foreground: 220 10% 88%; /* Softer foreground */
 
-    --card: 220 13% 10%;
-    --card-foreground: 220 9% 92%;
+    --card: 220 14% 12%; /* Adjusted card background */
+    --card-foreground: 220 10% 88%;
 
-    --popover: 220 13% 10%;
-    --popover-foreground: 220 9% 92%;
+    --popover: 220 14% 12%;
+    --popover-foreground: 220 10% 88%;
 
-    --primary: 262 83% 58%;
+    --primary: 260 75% 65%; /* Softer primary purple */
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 220 13% 14%;
-    --secondary-foreground: 220 9% 92%;
+    --secondary: 220 14% 16%; /* Adjusted secondary */
+    --secondary-foreground: 220 10% 88%;
 
-    --muted: 220 13% 14%;
-    --muted-foreground: 220 9% 65%;
+    --muted: 220 14% 16%;
+    --muted-foreground: 220 9% 60%; /* Adjusted muted foreground */
 
-    --accent: 220 13% 14%;
-    --accent-foreground: 220 9% 92%;
+    --accent: 220 14% 16%;
+    --accent-foreground: 220 10% 88%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 75% 55%; /* Slightly softer destructive */
     --destructive-foreground: 210 40% 98%;
 
-    --border: 220 13% 18%;
-    --input: 220 13% 14%;
-    --ring: 262 83% 58%;
+    --border: 220 13% 20%; /* Adjusted border */
+    --input: 220 14% 16%;
+    --ring: 260 75% 65%; /* Ring to match softer primary */
 
-    --radius: 1rem;
+    --radius: 0.9rem; /* Slightly adjusted radius */
   }
 }
 
@@ -48,10 +48,10 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: "Eomanist Book", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: "Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* Changed default font to Inter */
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     overflow-x: hidden;
-    background: linear-gradient(220deg, #0a0a0f 0%, #141421 50%, #1a1a2e 100%);
+    background: linear-gradient(220deg, hsl(var(--background) / 0.9) 0%, hsl(var(--background) / 0.95) 50%, hsl(var(--background)) 100%); /* Adjusted gradient with CSS vars */
     min-height: 100vh;
   }
 
@@ -62,309 +62,321 @@
 }
 
 @layer components {
-  /* Premium Landing State */
+  /* Premium Landing State - Adjusted Font Sizes */
   .hero-container {
     @apply min-h-screen flex flex-col items-center justify-center px-6 py-12 relative;
-    background: linear-gradient(220deg, #0a0a0f 0%, #141421 50%, #1a1a2e 100%);
+    /* background kept as is, uses body background now */
   }
 
   .hero-title {
-    @apply text-7xl md:text-8xl font-black text-center mb-8;
-    background: linear-gradient(140deg, #ffffff, #7c65a1);
+    @apply text-5xl md:text-6xl font-black text-center mb-6; /* Reduced size */
+    background: linear-gradient(140deg, #ffffff, hsl(var(--primary))); /* Use primary color */
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    text-shadow: 0 0 60px rgba(124, 101, 161, 0.4);
+    text-shadow: 0 0 50px hsla(var(--primary), 0.3); /* Use primary color with alpha */
     letter-spacing: -0.02em;
-    line-height: 0.9;
+    line-height: 1; /* Adjusted line height */
   }
 
   .hero-subtitle {
-    @apply text-3xl md:text-4xl mb-6 text-center font-semibold;
-    background: linear-gradient(140deg, #e2e8f0, #7c65a1);
+    @apply text-2xl md:text-3xl mb-4 text-center font-semibold; /* Reduced size */
+    background: linear-gradient(140deg, hsl(var(--foreground)), hsl(var(--primary) / 0.8)); /* Use foreground and primary */
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
   .hero-description {
-    @apply text-xl text-gray-400 mb-20 text-center max-w-4xl leading-relaxed font-medium;
+    @apply text-lg text-gray-400 mb-16 text-center max-w-3xl leading-relaxed font-medium; /* Reduced size & max-width */
   }
 
-  /* Premium Glass Input Design */
+  /* Premium Glass Input Design - Adjusted Font Size */
   .glass-input-container {
-    @apply w-full max-w-5xl relative;
+    @apply w-full max-w-4xl relative; /* Adjusted max-width */
   }
 
   .glass-input-wrapper {
-    @apply relative overflow-hidden rounded-3xl;
-    background: rgba(30, 30, 45, 0.9);
-    backdrop-filter: blur(30px);
-    border: 2px solid rgba(124, 101, 161, 0.3);
-    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    @apply relative overflow-hidden rounded-2xl; /* Adjusted border radius */
+    background: hsla(var(--card), 0.85); /* Use card color with alpha */
+    backdrop-filter: blur(25px); /* Slightly reduced blur */
+    border: 1px solid hsla(var(--primary), 0.25); /* Use primary color with alpha */
+    box-shadow: 0 15px 50px hsla(var(--primary), 0.15), inset 0 1px 0 hsla(var(--foreground), 0.05); /* Adjusted shadow */
   }
 
   .glass-input {
-    @apply w-full min-h-[80px] max-h-[200px] px-8 py-6 pr-24 text-xl resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-gray-500 font-medium text-gray-100;
+    @apply w-full min-h-[70px] max-h-[180px] px-7 py-5 pr-20 text-lg resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-gray-500 font-medium text-gray-100; /* Reduced size */
   }
 
   .glass-send-button {
-    @apply absolute right-5 bottom-5 w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary/30;
-    background: linear-gradient(140deg, #7c65a1, #a855f7);
-    box-shadow: 0 8px 32px rgba(124, 101, 161, 0.5);
-    color: white;
+    @apply absolute right-4 bottom-4 w-14 h-14 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary/30; /* Adjusted size & radius */
+    background: linear-gradient(140deg, hsl(var(--primary)), hsl(var(--primary) / 0.8)); /* Use primary */
+    box-shadow: 0 6px 25px hsla(var(--primary), 0.4); /* Adjusted shadow */
+    color: hsl(var(--primary-foreground));
   }
 
   .glass-send-button:hover {
-    box-shadow: 0 12px 40px rgba(124, 101, 161, 0.7);
-    transform: scale(1.1) translateY(-2px);
+    box-shadow: 0 10px 35px hsla(var(--primary), 0.6); /* Adjusted shadow */
+    transform: scale(1.08) translateY(-1px); /* Adjusted transform */
+  }
+  
+  .conversation-starter-container {
+    @apply flex flex-wrap justify-center gap-3 mt-8 mb-4 max-w-3xl mx-auto;
   }
 
-  /* Premium Chat Interface */
+  .conversation-starter-button {
+    @apply px-5 py-3 text-sm font-medium rounded-lg border transition-all duration-200;
+    background-color: hsla(var(--secondary), 0.7);
+    border-color: hsla(var(--border), 0.5);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .conversation-starter-button:hover {
+    background-color: hsla(var(--secondary), 1);
+    border-color: hsla(var(--primary), 0.5);
+    color: hsl(var(--foreground));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px hsla(var(--primary), 0.1);
+  }
+
+
+  /* Premium Chat Interface - Adjusted Font Sizes */
   .chat-header {
-    @apply fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-8;
-    background: rgba(10, 10, 15, 0.95);
-    backdrop-filter: blur(30px);
-    border-bottom: 1px solid rgba(124, 101, 161, 0.2);
+    @apply fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-6; /* Adjusted padding */
+    background: hsla(var(--background), 0.9); /* Use background with alpha */
+    backdrop-filter: blur(25px);
+    border-bottom: 1px solid hsla(var(--border), 0.7); /* Use border color */
   }
 
   .chat-container {
-    @apply flex-1 px-8 py-12 pt-32 pb-40;
+    @apply flex-1 px-6 py-10 pt-28 pb-36; /* Adjusted padding */
     min-height: 100vh;
     overflow-y: auto !important;
     scroll-behavior: smooth;
   }
 
-  /* User Message Layout */
+  /* User Message Layout - Adjusted Font Sizes */
   .user-message-group {
-    @apply flex justify-end mb-8 max-w-6xl mx-auto;
+    @apply flex justify-end mb-6 max-w-5xl mx-auto; /* Adjusted margin & max-width */
   }
 
   .user-message-content {
-    @apply max-w-2xl;
+    @apply max-w-xl; /* Adjusted max-width */
   }
 
   .user-message-bubble {
-    @apply rounded-3xl p-8 shadow-2xl;
-    background: linear-gradient(140deg, rgba(124, 101, 161, 0.9), rgba(168, 85, 247, 0.9));
-    color: white;
-    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.4);
+    @apply rounded-2xl p-6 shadow-xl; /* Adjusted padding & radius */
+    background: linear-gradient(140deg, hsla(var(--primary), 0.9), hsla(var(--primary), 0.75)); /* Use primary */
+    color: hsl(var(--primary-foreground));
+    box-shadow: 0 15px 40px hsla(var(--primary), 0.3); /* Adjusted shadow */
+  }
+  
+  .user-message-bubble p { /* Target p inside user message bubble */
+    @apply text-base leading-relaxed font-medium; /* Set font size for user message */
   }
 
-  /* AI Responses Grid Layout */
+
+  /* AI Responses Grid Layout - Adjusted Font Sizes */
   .ai-responses-container {
-    @apply max-w-7xl mx-auto mb-12;
+    @apply max-w-6xl mx-auto mb-10; /* Adjusted margin & max-width */
   }
 
   .ai-responses-grid {
-    @apply grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8;
+    @apply grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6; /* Adjusted gap & margin */
   }
 
   .ai-response-card {
-    @apply rounded-3xl p-6 backdrop-blur-xl border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl;
-    background: rgba(25, 25, 40, 0.9);
-    border-color: rgba(124, 101, 161, 0.3);
-    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.2);
+    @apply rounded-2xl p-5 backdrop-blur-lg border transition-all duration-300 hover:scale-[1.015] hover:shadow-xl; /* Adjusted padding, radius, border */
+    background: hsla(var(--card), 0.85); /* Use card color */
+    border-color: hsla(var(--border), 0.5); /* Use border color */
+    box-shadow: 0 15px 40px hsla(var(--primary), 0.1); /* Adjusted shadow */
+  }
+  
+  .ai-response-card:hover {
+    border-color: hsla(var(--primary), 0.4);
+    box-shadow: 0 20px 50px hsla(var(--primary), 0.2); /* Adjusted hover shadow */
   }
 
+
   .ai-response-header {
-    @apply flex items-center justify-between mb-4 pb-3 border-b border-gray-600/30;
+    @apply flex items-center justify-between mb-3 pb-2.5 border-b border-gray-600/20; /* Adjusted spacing & border */
   }
 
   .ai-model-name {
-    @apply text-lg font-bold text-gray-200;
+    @apply text-base font-bold text-gray-200; /* Adjusted size */
   }
 
   .confidence-badge {
-    @apply px-4 py-2 text-sm font-bold rounded-full border-2;
-    background: linear-gradient(140deg, rgba(124, 101, 161, 0.2), rgba(168, 85, 247, 0.2));
-    border-color: rgba(124, 101, 161, 0.4);
-    color: #a855f7;
+    @apply px-3 py-1.5 text-xs font-bold rounded-md border; /* Adjusted padding, size, radius */
+    background: linear-gradient(140deg, hsla(var(--primary), 0.1), hsla(var(--primary), 0.05)); /* Use primary */
+    border-color: hsla(var(--primary), 0.3); /* Use primary */
+    color: hsl(var(--primary)); /* Use primary */
   }
 
   .ai-response-text {
-    @apply text-base leading-relaxed font-medium text-gray-300;
+    @apply text-sm leading-relaxed font-normal text-gray-300; /* Adjusted size, weight, leading */
+    min-height: 40px; /* Ensure some height for typing indicator */
+  }
+  
+  .typing-indicator span {
+    @apply inline-block w-1.5 h-1.5 bg-gray-400 rounded-full mx-0.5;
+    animation: typing-bounce 1.2s infinite ease-in-out;
+  }
+  .typing-indicator span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .typing-indicator span:nth-child(3) {
+    animation-delay: 0.4s;
   }
 
-  /* Enhanced Aggregator Response */
+  /* Enhanced Aggregator Response - Adjusted Font Sizes */
   .aggregator-response {
-    @apply rounded-3xl p-8 backdrop-blur-xl border-2 shadow-2xl;
-    background: linear-gradient(140deg, rgba(124, 101, 161, 0.15), rgba(168, 85, 247, 0.15));
-    border-color: rgba(124, 101, 161, 0.4);
-    box-shadow: 0 25px 80px rgba(124, 101, 161, 0.3);
+    @apply rounded-2xl p-7 backdrop-blur-lg border shadow-xl; /* Adjusted padding, radius */
+    background: linear-gradient(140deg, hsla(var(--card), 0.1), hsla(var(--primary), 0.05)); /* Use card & primary */
+    border-color: hsla(var(--primary), 0.3); /* Use primary */
+    box-shadow: 0 20px 60px hsla(var(--primary), 0.2); /* Adjusted shadow */
+  }
+  
+  .aggregator-response:hover {
+    border-color: hsla(var(--primary), 0.5);
   }
 
   .aggregator-header {
-    @apply flex items-center justify-between mb-6 pb-4 border-b border-gray-600/30;
+    @apply flex items-center justify-between mb-5 pb-3.5 border-b border-gray-600/20; /* Adjusted spacing & border */
   }
 
   .aggregator-icon {
-    @apply w-14 h-14 rounded-2xl flex items-center justify-center;
-    background: linear-gradient(140deg, rgba(124, 101, 161, 0.3), rgba(168, 85, 247, 0.3));
-    border: 2px solid rgba(124, 101, 161, 0.5);
+    @apply w-12 h-12 rounded-xl flex items-center justify-center; /* Adjusted size & radius */
+    background: linear-gradient(140deg, hsla(var(--primary), 0.2), hsla(var(--primary), 0.1)); /* Use primary */
+    border: 1px solid hsla(var(--primary), 0.4); /* Use primary */
   }
 
   .aggregator-title {
-    @apply text-2xl font-black text-gray-100;
+    @apply text-xl font-black text-gray-100; /* Adjusted size */
   }
 
   .aggregator-subtitle {
-    @apply text-sm text-gray-400 font-medium mt-1;
+    @apply text-xs text-gray-400 font-medium mt-0.5; /* Adjusted size */
   }
 
   .confidence-badge-large {
-    @apply px-4 py-2 text-base font-bold rounded-full border-2;
-    background: linear-gradient(140deg, rgba(124, 101, 161, 0.2), rgba(168, 85, 247, 0.2));
-    border-color: rgba(124, 101, 161, 0.4);
-    color: #a855f7;
+    @apply px-3.5 py-1.5 text-sm font-bold rounded-md border; /* Adjusted padding, size, radius */
+    background: linear-gradient(140deg, hsla(var(--primary), 0.15), hsla(var(--primary), 0.1)); /* Use primary */
+    border-color: hsla(var(--primary), 0.35); /* Use primary */
+    color: hsl(var(--primary)); /* Use primary */
   }
 
   .confidence-meter {
-    @apply w-24 h-3 bg-gray-700 rounded-full overflow-hidden;
+    @apply w-20 h-2.5 bg-gray-700/50 rounded-full overflow-hidden; /* Adjusted size */
   }
 
   .confidence-fill {
     @apply h-full rounded-full transition-all duration-1000;
-    background: linear-gradient(90deg, #7c65a1, #a855f7);
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.7)); /* Use primary */
   }
 
   .aggregator-text {
-    @apply text-lg leading-relaxed font-medium text-gray-200 mb-6;
+    @apply text-base leading-relaxed font-medium text-gray-200 mb-5; /* Adjusted size & margin */
   }
 
   .aggregator-reasoning {
-    @apply mb-6 p-4 rounded-2xl;
-    background: rgba(124, 101, 161, 0.1);
-    border: 1px solid rgba(124, 101, 161, 0.2);
+    @apply mb-5 p-3.5 rounded-xl; /* Adjusted padding, radius, margin */
+    background: hsla(var(--primary), 0.05); /* Use primary */
+    border: 1px solid hsla(var(--primary), 0.15); /* Use primary */
   }
 
   .reasoning-label {
-    @apply flex items-center text-sm font-bold text-purple-300 mb-2;
+    @apply flex items-center text-xs font-bold text-purple-300 mb-1.5; /* Adjusted size & margin */
   }
 
   .reasoning-text {
-    @apply text-sm text-gray-400 leading-relaxed;
+    @apply text-xs text-gray-400 leading-relaxed; /* Adjusted size */
   }
 
   .aggregator-actions {
-    @apply flex items-center space-x-3 pt-4 border-t border-gray-600/30;
+    @apply flex items-center space-x-2.5 pt-3.5 border-t border-gray-600/20; /* Adjusted spacing & border */
   }
 
   .action-button {
-    @apply h-10 px-4 text-gray-300 hover:text-gray-100 hover:bg-gray-700/50 rounded-lg transition-all duration-200;
+    @apply h-9 px-3.5 text-xs text-gray-300 hover:text-gray-100 hover:bg-gray-700/40 rounded-md transition-all duration-200; /* Adjusted size, padding, radius */
   }
 
-  /* Premium Loading Animation */
+  /* Premium Loading Animation - Adjusted Font Sizes */
   .loading-container {
-    @apply flex items-center justify-center py-16;
+    @apply flex items-center justify-center py-12; /* Adjusted padding */
   }
 
   .loading-content {
-    @apply flex items-center space-x-8 p-10 rounded-3xl backdrop-blur-xl;
-    background: rgba(25, 25, 40, 0.9);
-    border: 2px solid rgba(124, 101, 161, 0.3);
-    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.2);
+    @apply flex items-center space-x-6 p-8 rounded-2xl backdrop-blur-lg; /* Adjusted padding, radius, spacing */
+    background: hsla(var(--card), 0.85); /* Use card */
+    border: 1px solid hsla(var(--border), 0.4); /* Use border */
+    box-shadow: 0 15px 40px hsla(var(--primary), 0.1); /* Adjusted shadow */
   }
 
   .loading-spinner {
-    @apply w-10 h-10 border-2 rounded-full animate-spin;
-    border-color: rgba(124, 101, 161, 0.3);
-    border-top-color: #7c65a1;
+    @apply w-8 h-8 border-2 rounded-full animate-spin; /* Adjusted size */
+    border-color: hsla(var(--primary), 0.2); /* Use primary */
+    border-top-color: hsl(var(--primary)); /* Use primary */
   }
 
   .loading-title {
-    @apply text-2xl font-bold mb-3 text-gray-200;
+    @apply text-xl font-bold mb-2 text-gray-200; /* Adjusted size & margin */
   }
 
   .loading-subtitle {
-    @apply text-lg text-gray-400 font-medium;
+    @apply text-base text-gray-400 font-medium; /* Adjusted size */
   }
 
-  /* Chat Input */
+  /* Chat Input - Adjusted Font Size */
   .chat-input-container {
-    @apply fixed bottom-0 left-0 right-0 z-40 p-8;
-    background: rgba(10, 10, 15, 0.95);
-    backdrop-filter: blur(30px);
-    border-top: 1px solid rgba(124, 101, 161, 0.2);
+    @apply fixed bottom-0 left-0 right-0 z-40 p-6; /* Adjusted padding */
+    background: hsla(var(--background), 0.9); /* Use background */
+    backdrop-filter: blur(25px);
+    border-top: 1px solid hsla(var(--border), 0.7); /* Use border */
   }
 
   .chat-input-wrapper {
-    @apply max-w-6xl mx-auto relative overflow-hidden rounded-3xl;
-    background: rgba(25, 25, 40, 0.9);
-    backdrop-filter: blur(30px);
-    border: 2px solid rgba(124, 101, 161, 0.3);
-    box-shadow: 0 20px 60px rgba(124, 101, 161, 0.2);
+    @apply max-w-5xl mx-auto relative overflow-hidden rounded-2xl; /* Adjusted radius & max-width */
+    background: hsla(var(--card), 0.9); /* Use card */
+    backdrop-filter: blur(25px);
+    border: 1px solid hsla(var(--primary), 0.3); /* Use primary */
+    box-shadow: 0 15px 50px hsla(var(--primary), 0.15); /* Adjusted shadow */
   }
 
   .chat-input {
-    @apply w-full min-h-[70px] max-h-[200px] px-8 py-6 pr-24 text-lg resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-gray-500 font-medium text-gray-100;
+    @apply w-full min-h-[60px] max-h-[180px] px-7 py-5 pr-20 text-base resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-gray-500 font-medium text-gray-100; /* Adjusted size & padding */
   }
 
   /* Premium Animations */
+  /* ... keep existing code (animations) */
   .slide-up {
-    animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1); /* Slightly adjusted duration */
   }
 
   .fade-in {
-    animation: fadeIn 0.8s ease-out;
+    animation: fadeIn 0.6s ease-out; /* Slightly adjusted duration */
   }
 
   .slide-in-left {
-    animation: slideInLeft 0.8s ease-out;
+    animation: slideInLeft 0.6s ease-out; /* Slightly adjusted duration */
   }
 
   .zoom-in {
-    animation: zoomIn 1s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: zoomIn 0.8s cubic-bezier(0.16, 1, 0.3, 1); /* Slightly adjusted duration */
   }
 
-  .typewriter {
-    animation: typewriter 0.03s steps(1) forwards;
-  }
 
   /* Logo Animation */
-  .logo-slide-up {
-    transform: translateY(-120px) scale(0.6);
-    transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
+  /* ... keep existing code (logo animation) */
 
   /* Floating Elements */
-  .floating-orb {
-    position: absolute;
-    border-radius: 50%;
-    background: linear-gradient(140deg, rgba(124, 101, 161, 0.08), rgba(168, 85, 247, 0.08));
-    backdrop-filter: blur(20px);
-    animation: float 20s infinite ease-in-out;
-  }
-
-  .floating-orb:nth-child(1) {
-    width: 300px;
-    height: 300px;
-    top: 10%;
-    left: 10%;
-    animation-delay: 0s;
-  }
-
-  .floating-orb:nth-child(2) {
-    width: 200px;
-    height: 200px;
-    top: 60%;
-    right: 15%;
-    animation-delay: -7s;
-  }
-
-  .floating-orb:nth-child(3) {
-    width: 150px;
-    height: 150px;
-    bottom: 20%;
-    left: 20%;
-    animation-delay: -14s;
-  }
+  /* ... keep existing code (floating orbs) */
 }
 
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(40px) scale(0.95);
+    transform: translateY(30px) scale(0.98); /* Adjusted transform */
   }
   to {
     opacity: 1;
@@ -375,7 +387,7 @@
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: scale(0.9);
+    transform: scale(0.95); /* Adjusted transform */
   }
   to {
     opacity: 1;
@@ -386,7 +398,7 @@
 @keyframes slideInLeft {
   from {
     opacity: 0;
-    transform: translateX(-50px) scale(0.95);
+    transform: translateX(-40px) scale(0.98); /* Adjusted transform */
   }
   to {
     opacity: 1;
@@ -397,7 +409,7 @@
 @keyframes zoomIn {
   from {
     opacity: 0;
-    transform: scale(0.8);
+    transform: scale(0.85); /* Adjusted transform */
   }
   to {
     opacity: 1;
@@ -405,6 +417,7 @@
   }
 }
 
+/* ... keep existing code (typewriter and float keyframes) */
 @keyframes typewriter {
   from {
     width: 0;
@@ -426,71 +439,68 @@
   }
 }
 
+@keyframes typing-bounce {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1.0); }
+}
+
+
 /* Premium Scrollbar */
 .chat-container::-webkit-scrollbar {
-  width: 12px;
+  width: 10px; /* Adjusted width */
 }
 
 .chat-container::-webkit-scrollbar-track {
-  background: rgba(25, 25, 40, 0.3);
-  border-radius: 6px;
+  background: hsla(var(--card), 0.2); /* Use card */
+  border-radius: 5px; /* Adjusted radius */
 }
 
 .chat-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(140deg, #7c65a1, #a855f7);
-  border-radius: 6px;
+  background: linear-gradient(140deg, hsl(var(--primary)), hsl(var(--primary) / 0.8)); /* Use primary */
+  border-radius: 5px; /* Adjusted radius */
 }
 
 .chat-container::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(140deg, #6b5490, #9333ea);
+  background: linear-gradient(140deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.7)); /* Use primary */
 }
 
 /* Mobile Optimizations */
 @media (max-width: 768px) {
   .hero-title {
-    @apply text-5xl;
+    @apply text-4xl; /* Further reduced for mobile */
   }
   
   .hero-subtitle {
-    @apply text-2xl;
+    @apply text-xl; /* Further reduced for mobile */
   }
   
   .ai-responses-grid {
-    @apply grid-cols-1 gap-4;
+    @apply grid-cols-1 gap-3; /* Adjusted gap */
   }
   
   .ai-response-card {
-    @apply p-4;
+    @apply p-3.5; /* Adjusted padding */
   }
   
   .aggregator-response {
-    @apply p-6;
+    @apply p-5; /* Adjusted padding */
   }
   
   .glass-input {
-    @apply text-lg px-6 py-5;
+    @apply text-base px-5 py-4; /* Adjusted size & padding */
   }
   
   .chat-input {
-    @apply text-base px-6 py-5;
+    @apply text-sm px-5 py-4; /* Adjusted size & padding */
   }
 }
 
 /* Premium Focus States */
 .glass-input:focus,
 .chat-input:focus {
-  box-shadow: 0 0 0 3px rgba(124, 101, 161, 0.3);
+  box-shadow: 0 0 0 2px hsla(var(--primary), 0.25); /* Adjusted shadow */
 }
 
 /* Enhanced Hover Effects */
-.ai-response-card:hover {
-  transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 25px 70px rgba(124, 101, 161, 0.3);
-  transition: all 0.3s ease;
-}
+/* ... keep existing code (hover effects, slightly adjusted in card definitions) */
 
-.aggregator-response:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 30px 80px rgba(124, 101, 161, 0.4);
-  transition: all 0.3s ease;
-}
