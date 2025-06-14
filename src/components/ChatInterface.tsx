@@ -4,7 +4,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Send, ArrowUp, Copy, ThumbsUp, Brain, Search, Target, Zap, Sparkles, type LucideProps } from 'lucide-react';
+import { Send, ArrowUp, Copy, ThumbsUp, Brain, Search, Zap, Sparkles, Bot, type LucideProps, Briefcase, Lightbulb, FileText } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -25,26 +25,27 @@ interface AIResponse {
   isTyping?: boolean;
 }
 
+// Updated AI_MODELS
 const AI_MODELS = [
   { 
-    id: 'microsoft/phi-4-reasoning-plus:free', 
-    name: 'Phi-4 Reasoning', 
-    icon: Brain,
-    color: 'hsl(var(--primary))',
-    description: 'Advanced reasoning and logic'
+    id: 'mistralai/mistral-small-3.1-24b-instruct:free', 
+    name: 'Mistral Small', 
+    icon: Zap, // Existing icon
+    color: 'hsl(var(--primary))', // Example color, adjust as needed
+    description: 'Fast and efficient processing'
   },
   { 
-    id: 'mistralai/mistral-small-3.1-24b-instruct:free', 
-    name: 'Mistral AI', 
-    icon: Zap,
-    color: 'hsl(var(--primary))',
-    description: 'Fast and efficient processing'
+    id: 'google/gemma-3n-e4b-it:free', 
+    name: 'Google Gemma', 
+    icon: Bot, // Using Bot icon for Gemma
+    color: 'hsl(140 75% 55%)', // Example green color
+    description: 'Google\'s versatile model'
   },
   { 
     id: 'deepseek/deepseek-r1-0528:free', 
     name: 'DeepSeek', 
-    icon: Search,
-    color: 'hsl(var(--primary))',
+    icon: Search, // Existing icon
+    color: 'hsl(200 75% 60%)', // Example blue color
     description: 'Deep analytical insights'
   }
 ];
@@ -52,25 +53,26 @@ const AI_MODELS = [
 const AGGREGATOR_MODEL = {
   id: 'meta-llama/llama-3.3-70b-instruct:free',
   name: 'Llama Meta-Intelligence',
-  icon: Target,
+  icon: Brain, // Changed from Target to Brain for aggregator for consistency
   color: 'hsl(var(--primary))',
   description: 'Elite synthesis engine'
 };
 
 const OPENROUTER_API_KEY = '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';
 
+// Adjusted Conversation Starters based on the image in previous interactions
 const CONVERSATION_STARTERS = [
-  "Explain quantum computing in simple terms.",
-  "What are the latest advancements in AI?",
-  "Suggest three healthy dinner recipes.",
-  "Write a short poem about space."
+  { text: "Help me create a Presentation", category: "Content Help", icon: FileText },
+  { text: "Suggest some innovative ideas for a tech startup", category: "Suggestions", icon: Lightbulb },
+  { text: "Help me apply for a job application", category: "Job Application", icon: Briefcase },
+  { text: "Explain the basics of blockchain", category: "Explain", icon: Brain },
 ];
 
-const ChatInterface = () => {
+const ChatInterface: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isStarted, setIsStarted] = useState(false);
+  const [isStarted, setIsStarted] = useState(false); // This might need to be always true now or managed by Layout
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { toast } = useToast();
@@ -90,6 +92,12 @@ const ChatInterface = () => {
       return () => clearTimeout(timer);
     }
   }, [messages, isLoading]);
+
+  // Ensure isStarted is true if there are messages or if the component mounts
+  // as part of the main interface
+  useEffect(() => {
+    setIsStarted(true); 
+  }, []);
 
   const typewriterEffect = (text: string, messageId: string, responseIndex: number, callback: () => void) => {
     let currentText = '';
@@ -152,11 +160,13 @@ const ChatInterface = () => {
     return cleanResponse.trim();
   };
 
-  const callAI = async (prompt: string, model: string): Promise<{ response: string; confidence: number }> => {
+  const callAI = async (prompt: string, modelIdentifier: string): Promise<{ response: string; confidence: number }> => {
     try {
       let systemPrompt = 'You are an elite AI expert. Provide concise, insightful responses in 2-3 sentences maximum. Be direct and helpful.';
       
-      if (model.includes('phi-4')) {
+      // Note: phi-4 is no longer in AI_MODELS, this specific check might be less relevant
+      // or needs to be generalized if similar filtering is needed for other models.
+      if (modelIdentifier.includes('phi-4')) { 
         systemPrompt = 'You are an expert AI. Think through the problem carefully but only output your final answer directly to the user. Do not show your reasoning process or internal thoughts. Provide only the clear, helpful answer in 2-3 sentences maximum.';
       }
 
@@ -165,11 +175,11 @@ const ChatInterface = () => {
         headers: {
           'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://varkalix-ai.com',
-          'X-Title': 'Varkalix AI Elite'
+          'HTTP-Referer': 'https://varkalix-ai.com', // Consider making this dynamic or configurable
+          'X-Title': 'Varkalix AI Elite' // Consider making this dynamic or configurable
         },
         body: JSON.stringify({
-          model: model,
+          model: modelIdentifier,
           messages: [
             {
               role: 'system',
@@ -192,7 +202,7 @@ const ChatInterface = () => {
       const data = await response.json();
       let aiResponse = data.choices[0]?.message?.content || 'Unable to process request';
       
-      if (model.includes('phi-4')) {
+      if (modelIdentifier.includes('phi-4')) { // Keep for safety, though phi-4 is not in current list
         aiResponse = filterPhiResponse(aiResponse);
       }
       
@@ -204,7 +214,7 @@ const ChatInterface = () => {
         confidence: Math.min(98, Math.max(85, confidence))
       };
     } catch (error) {
-      console.error(`Error calling ${model}:`, error);
+      console.error(`Error calling ${modelIdentifier}:`, error);
       return {
         response: 'Error processing request. Please try again.',
         confidence: 50
@@ -257,14 +267,15 @@ Create your superior meta-synthesis.`;
       };
     } catch (error) {
       console.error('Meta-aggregator error:', error);
-      const bestResponse = aiResponses.reduce((prev, current) => 
-        prev.confidence > current.confidence ? prev : current
-      );
+      // Fallback to best individual response if aggregator fails
+      const bestResponse = aiResponses.length > 0 
+        ? aiResponses.reduce((prev, current) => (prev.confidence > current.confidence ? prev : current))
+        : { response: "Could not synthesize due to an error.", confidence: 0 }; // Handle empty aiResponses
       
       return {
-        response: `Enhanced synthesis: ${bestResponse.response}`,
-        reasoning: 'Optimized response with analytical enhancement',
-        confidence: Math.min(bestResponse.confidence + 8, 96)
+        response: `Enhanced synthesis (fallback): ${bestResponse.response}`,
+        reasoning: 'Optimized response with analytical enhancement (fallback logic)',
+        confidence: bestResponse.confidence > 0 ? Math.min(bestResponse.confidence + 8, 96) : 40
       };
     }
   };
@@ -284,7 +295,7 @@ Create your superior meta-synthesis.`;
     setMessages(prev => [...prev, userMessage]);
     if (!starterQuery) setInputValue(''); // Clear input if not from starter
     setIsLoading(true);
-    if (!isStarted) setIsStarted(true);
+    // setIsStarted(true); // isStarted is now set in useEffect
 
     try {
       const aiGroupId = `ai-group-${Date.now()}`;
@@ -329,14 +340,10 @@ Create your superior meta-synthesis.`;
               return msg;
             }));
           });
-        }, index * 100); // Stagger typewriter start slightly more
+        }, index * 100); 
       });
       
-      // Wait for all individual AI responses to complete their typing animation or a timeout
-      // This part determines when the aggregator runs.
-      // We need a more robust way if typewriters have very different lengths.
-      // For now, a fixed delay after all promises resolve.
-      const maxTypewriterDelay = AI_MODELS.length * 100 + (400 * 15); // Approx max_tokens * char_interval
+      const maxTypewriterDelay = AI_MODELS.length * 100 + (400 * 15); 
       
       setTimeout(async () => {
         const finalAIResponses: AIResponse[] = results.map((result, index) => ({
@@ -348,7 +355,7 @@ Create your superior meta-synthesis.`;
           isTyping: false
         }));
 
-        setMessages(prev => prev.map(msg => { // Update message state with final responses before aggregator
+        setMessages(prev => prev.map(msg => { 
             if (msg.id === aiGroupId && Array.isArray(msg.content)) {
                 return { ...msg, content: finalAIResponses };
             }
@@ -368,7 +375,7 @@ Create your superior meta-synthesis.`;
 
         setMessages(prev => [...prev, aggregatorMessage]);
         setIsLoading(false);
-      }, Math.min(maxTypewriterDelay, 3000)); // Delay for aggregator
+      }, Math.min(maxTypewriterDelay, 3000));
 
     } catch (error) {
       console.error('Processing error:', error);
@@ -378,7 +385,6 @@ Create your superior meta-synthesis.`;
         variant: "destructive"
       });
       setIsLoading(false);
-       // Reset typing states on error
       setMessages(prev => prev.map(msg => {
         if (msg.type === 'ai-group' && Array.isArray(msg.content)) {
             const updatedContent = msg.content.map(resp => ({...resp, isTyping: false}));
@@ -390,14 +396,14 @@ Create your superior meta-synthesis.`;
   };
 
   const handleStarterClick = (query: string) => {
-    setInputValue(query); // Optionally set input value for visibility
+    setInputValue(query); 
     handleSubmit(null, query);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSubmit(e as unknown as React.FormEvent); // Cast to satisfy handleSubmit
+      handleSubmit(e as unknown as React.FormEvent);
     }
   };
 
@@ -417,54 +423,62 @@ Create your superior meta-synthesis.`;
     </div>
   );
 
-  if (!isStarted) {
+  // The initial "landing page" state (if !isStarted) is now less relevant
+  // as ChatInterface is part of a larger layout.
+  // We can show a "select a chat or start new" message if messages array is empty.
+  if (!isStarted || (isStarted && messages.length === 0 && !isLoading)) {
     return (
-      <div className="min-h-screen relative">
+      <div className="flex flex-col items-center justify-center h-full p-8 text-center">
         <FloatingOrbs />
-        
         <div className="hero-container relative z-10">
-          <div className="text-center mb-16">
-            <h1 className="hero-title">Varkalix AI</h1>
-            <p className="hero-subtitle">Elite Multi-AI Intelligence Platform</p>
-            <p className="hero-description">
-              Experience next-generation AI with simultaneous processing across multiple elite models, 
-              delivering superior insights through advanced meta-synthesis.
-            </p>
-          </div>
+            <div className="text-center mb-16">
+              <h1 className="hero-title">Varkalix AI</h1>
+              <p className="hero-subtitle">Elite Multi-AI Intelligence Platform</p>
+              <p className="hero-description">
+                Select a chat from the sidebar or start a new conversation.
+              </p>
+            </div>
 
-          <div className="glass-input-container">
-            <form onSubmit={(e) => handleSubmit(e)} className="glass-input-wrapper">
-              <Textarea
-                ref={textareaRef}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Ask Varkalix AI anything..."
-                className="glass-input"
-                disabled={isLoading}
-              />
-              <Button 
-                type="submit" 
-                className="glass-send-button"
-                disabled={isLoading || !inputValue.trim()}
-              >
-                <ArrowUp className="w-6 h-6" />
-              </Button>
-            </form>
-            <div className="conversation-starter-container">
-              {CONVERSATION_STARTERS.map((starter, index) => (
-                <button 
-                  key={index} 
-                  onClick={() => handleStarterClick(starter)}
-                  className="conversation-starter-button"
+            <div className="glass-input-container">
+              <form onSubmit={(e) => handleSubmit(e)} className="glass-input-wrapper">
+                <Textarea
+                  ref={textareaRef}
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Ask Varkalix AI anything..."
+                  className="glass-input"
                   disabled={isLoading}
+                />
+                <Button 
+                  type="submit" 
+                  className="glass-send-button"
+                  disabled={isLoading || !inputValue.trim()}
                 >
-                  {starter}
-                </button>
-              ))}
+                  <ArrowUp className="w-6 h-6" />
+                </Button>
+              </form>
+              <div className="conversation-starter-container grid grid-cols-1 md:grid-cols-2 gap-3 mt-8 mb-4 max-w-3xl mx-auto">
+                {CONVERSATION_STARTERS.map((starter, index) => {
+                  const StarterIcon = starter.icon;
+                  return (
+                    <button 
+                      key={index} 
+                      onClick={() => handleStarterClick(starter.text)}
+                      className="conversation-starter-button flex flex-col items-center justify-center p-4 text-center"
+                      disabled={isLoading}
+                    >
+                      <div className="mb-2 p-3 rounded-full bg-primary/10">
+                        <StarterIcon className="w-6 h-6 text-primary" />
+                      </div>
+                      <span className="font-semibold text-sm text-foreground mb-1">{starter.category}</span>
+                      <span className="text-xs text-muted-foreground">{starter.text.substring(0,40)}{starter.text.length > 40 ? '...' : ''}</span>
+                    </button>
+                  );
+                })}
             </div>
             <div className="text-center mt-4 text-sm text-gray-400 font-medium">
-              Powered by Phi-4, Mistral, DeepSeek + Llama Meta-Synthesis
+              Powered by {AI_MODELS.map(m => m.name).join(', ')} + {AGGREGATOR_MODEL.name}
             </div>
           </div>
         </div>
@@ -473,27 +487,13 @@ Create your superior meta-synthesis.`;
   }
 
   return (
-    <div className="flex flex-col h-screen relative">
+    <div className="flex flex-col h-full relative"> {/* Changed h-screen to h-full */}
       <FloatingOrbs />
       
-      <div className="chat-header relative z-10">
-        <div className={`transition-all duration-1200 ${isStarted ? 'logo-slide-up' : ''}`}>
-          <h1 className="text-3xl font-black" style={{
-            background: 'linear-gradient(140deg, #fff, hsl(var(--primary)))',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
-          }}>
-            Varkalix AI
-          </h1>
-        </div>
-        <Badge className="confidence-badge font-bold text-sm px-4 py-2">
-          <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-          Elite AI Models Active
-        </Badge>
-      </div>
+      {/* Chat header is now part of Layout.tsx, so it's removed from here */}
+      {/* The h1 for Varkalix AI and Elite AI Models Active badge are in Layout.tsx */}
 
-      <ScrollArea className="flex-1 chat-container relative z-10" ref={scrollAreaRef}>
+      <ScrollArea className="flex-1 chat-container relative z-10 p-6" ref={scrollAreaRef}> {/* Added p-6 for padding */}
         <div className="space-y-6">
           {messages.map((message) => {
             if (message.type === 'user') {
@@ -616,7 +616,6 @@ Create your superior meta-synthesis.`;
                 </div>
               );
             }
-
             return null;
           })}
 
@@ -639,7 +638,8 @@ Create your superior meta-synthesis.`;
         </div>
       </ScrollArea>
 
-      <div className="chat-input-container relative z-10">
+      {/* Chat input is now also part of the main view, not fixed at bottom of screen if content is short */}
+      <div className="chat-input-container p-6 border-t border-border relative z-10 bg-background/80 backdrop-blur-md"> {/* Removed fixed positioning, added padding and border */}
         <form onSubmit={(e) => handleSubmit(e)} className="chat-input-wrapper">
           <Textarea
             ref={textareaRef}
@@ -652,7 +652,7 @@ Create your superior meta-synthesis.`;
           />
           <Button 
             type="submit" 
-            className="glass-send-button"
+            className="glass-send-button" // This class might need to be updated or restyled
             disabled={isLoading || !inputValue.trim()}
           >
             <Send className="w-5 h-5" />

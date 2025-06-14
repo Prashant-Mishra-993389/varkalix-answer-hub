@@ -38,6 +38,14 @@
     --ring: 260 75% 65%; /* Ring to match softer primary */
 
     --radius: 0.9rem; /* Slightly adjusted radius */
+
+    /* Sidebar specific theme variables */
+    --sidebar: 220 14% 11%; /* Slightly darker than card for contrast */
+    --sidebar-foreground: hsl(var(--foreground));
+    --sidebar-border: hsl(var(--border));
+    --sidebar-accent: hsl(var(--primary) / 0.1);
+    --sidebar-accent-foreground: hsl(var(--primary));
+    --sidebar-ring: hsl(var(--ring));
   }
 }
 
@@ -48,10 +56,10 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: "Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* Changed default font to Inter */
+    font-family: "Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     overflow-x: hidden;
-    background: linear-gradient(220deg, hsl(var(--background) / 0.9) 0%, hsl(var(--background) / 0.95) 50%, hsl(var(--background)) 100%); /* Adjusted gradient with CSS vars */
+    background: linear-gradient(220deg, hsl(var(--background) / 0.9) 0%, hsl(var(--background) / 0.95) 50%, hsl(var(--background)) 100%);
     min-height: 100vh;
   }
 
@@ -62,7 +70,7 @@
 }
 
 @layer components {
-  /* Premium Landing State - Adjusted Font Sizes */
+  /* ... keep existing code (hero-container, hero-title, hero-subtitle, hero-description) */
   .hero-container {
     @apply min-h-screen flex flex-col items-center justify-center px-6 py-12 relative;
     /* background kept as is, uses body background now */
@@ -91,7 +99,6 @@
     @apply text-lg text-gray-400 mb-16 text-center max-w-3xl leading-relaxed font-medium; /* Reduced size & max-width */
   }
 
-  /* Premium Glass Input Design - Adjusted Font Size */
   .glass-input-container {
     @apply w-full max-w-4xl relative; /* Adjusted max-width */
   }
@@ -121,41 +128,36 @@
   }
   
   .conversation-starter-container {
-    @apply flex flex-wrap justify-center gap-3 mt-8 mb-4 max-w-3xl mx-auto;
+    /* @apply flex flex-wrap justify-center gap-3 mt-8 mb-4 max-w-3xl mx-auto; */ /* Replaced by grid */
   }
 
   .conversation-starter-button {
-    @apply px-5 py-3 text-sm font-medium rounded-lg border transition-all duration-200;
+    /* @apply px-5 py-3 text-sm font-medium rounded-lg border transition-all duration-200; */ /* Updated styles in ChatInterface.tsx */
     background-color: hsla(var(--secondary), 0.7);
     border-color: hsla(var(--border), 0.5);
     color: hsl(var(--muted-foreground));
+    @apply rounded-xl border transition-all duration-200 shadow-md hover:shadow-lg;
   }
 
   .conversation-starter-button:hover {
     background-color: hsla(var(--secondary), 1);
     border-color: hsla(var(--primary), 0.5);
     color: hsl(var(--foreground));
-    transform: translateY(-1px);
-    box-shadow: 0 4px 15px hsla(var(--primary), 0.1);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 6px 20px hsla(var(--primary), 0.15);
   }
 
-
-  /* Premium Chat Interface - Adjusted Font Sizes */
-  .chat-header {
-    @apply fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-6; /* Adjusted padding */
-    background: hsla(var(--background), 0.9); /* Use background with alpha */
-    backdrop-filter: blur(25px);
-    border-bottom: 1px solid hsla(var(--border), 0.7); /* Use border color */
-  }
+  /* Chat Header is now part of Layout.tsx, styles will be applied there or via tailwind classes directly */
+  /* Removed .chat-header class definition */
 
   .chat-container {
-    @apply flex-1 px-6 py-10 pt-28 pb-36; /* Adjusted padding */
-    min-height: 100vh;
-    overflow-y: auto !important;
+    /* @apply flex-1 px-6 py-10 pt-28 pb-36; */ /* Padding and margins now handled by Layout/ChatInterface structure */
+    min-height: auto; /* Adjusted from 100vh as it's part of a flex layout */
+    overflow-y: auto !important; /* Keep important if needed for scroll-area */
     scroll-behavior: smooth;
   }
 
-  /* User Message Layout - Adjusted Font Sizes */
+  /* ... keep existing code (user message styles, AI response styles, aggregator styles, loading styles) */
   .user-message-group {
     @apply flex justify-end mb-6 max-w-5xl mx-auto; /* Adjusted margin & max-width */
   }
@@ -327,28 +329,27 @@
     @apply text-base text-gray-400 font-medium; /* Adjusted size */
   }
 
-  /* Chat Input - Adjusted Font Size */
-  .chat-input-container {
-    @apply fixed bottom-0 left-0 right-0 z-40 p-6; /* Adjusted padding */
-    background: hsla(var(--background), 0.9); /* Use background */
-    backdrop-filter: blur(25px);
-    border-top: 1px solid hsla(var(--border), 0.7); /* Use border */
-  }
 
+  /* Chat Input is now part of Layout/ChatInterface structure */
+  /* Removed .chat-input-container fixed positioning styles */
+  .chat-input-container {
+    /* Styles will be applied via tailwind classes in ChatInterface.tsx or Layout.tsx */
+  }
+  
   .chat-input-wrapper {
     @apply max-w-5xl mx-auto relative overflow-hidden rounded-2xl; /* Adjusted radius & max-width */
     background: hsla(var(--card), 0.9); /* Use card */
-    backdrop-filter: blur(25px);
+    /* backdrop-filter: blur(25px); // This was part of fixed chat input, might not be needed here */
     border: 1px solid hsla(var(--primary), 0.3); /* Use primary */
-    box-shadow: 0 15px 50px hsla(var(--primary), 0.15); /* Adjusted shadow */
+    box-shadow: 0 10px 30px hsla(var(--primary), 0.1); /* Adjusted shadow */
   }
 
   .chat-input {
     @apply w-full min-h-[60px] max-h-[180px] px-7 py-5 pr-20 text-base resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-gray-500 font-medium text-gray-100; /* Adjusted size & padding */
   }
 
-  /* Premium Animations */
-  /* ... keep existing code (animations) */
+
+  /* ... keep existing code (animations, logo animation, floating elements) */
   .slide-up {
     animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1); /* Slightly adjusted duration */
   }
@@ -371,9 +372,48 @@
 
   /* Floating Elements */
   /* ... keep existing code (floating orbs) */
+  .floating-orb {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.03; /* Even more subtle */
+    filter: blur(80px); /* Increased blur for softer orbs */
+    animation: float 20s infinite ease-in-out;
+  }
+
+  .floating-orb:nth-child(1) {
+    width: 400px; /* Adjusted sizes */
+    height: 400px;
+    background: hsl(var(--primary)); /* Use primary color */
+    top: 10%;
+    left: 15%;
+    animation-duration: 22s; /* Varied durations */
+    animation-delay: 0s;
+  }
+
+  .floating-orb:nth-child(2) {
+    width: 500px;
+    height: 500px;
+    background: hsl(180 70% 50%); /* Teal/Cyan for variety */
+    top: 60%;
+    left: 70%;
+    animation-duration: 25s;
+    animation-delay: -5s;
+  }
+
+  .floating-orb:nth-child(3) {
+    width: 350px;
+    height: 350px;
+    background: hsl(300 70% 60%); /* Magenta for variety */
+    top: 30%;
+    left: 45%;
+    animation-duration: 18s;
+    animation-delay: -10s;
+  }
 }
 
+
 @keyframes slideUp {
+  /* ... keep existing code (keyframes) */
   from {
     opacity: 0;
     transform: translateY(30px) scale(0.98); /* Adjusted transform */
@@ -417,7 +457,6 @@
   }
 }
 
-/* ... keep existing code (typewriter and float keyframes) */
 @keyframes typewriter {
   from {
     width: 0;
@@ -432,10 +471,10 @@
     transform: translateY(0px) rotate(0deg) scale(1);
   }
   33% {
-    transform: translateY(-30px) rotate(120deg) scale(1.1);
+    transform: translateY(-40px) rotate(60deg) scale(1.05); /* Adjusted float animation */
   }
   66% {
-    transform: translateY(20px) rotate(240deg) scale(0.9);
+    transform: translateY(30px) rotate(-40deg) scale(0.95);
   }
 }
 
@@ -445,26 +484,27 @@
 }
 
 
-/* Premium Scrollbar */
+/* Premium Scrollbar for main chat container (if not handled by ScrollArea component directly) */
 .chat-container::-webkit-scrollbar {
-  width: 10px; /* Adjusted width */
+  width: 8px; /* Slimmer scrollbar */
 }
 
 .chat-container::-webkit-scrollbar-track {
-  background: hsla(var(--card), 0.2); /* Use card */
-  border-radius: 5px; /* Adjusted radius */
+  background: hsla(var(--sidebar), 0.2); /* Use sidebar bg for track */
+  border-radius: 4px;
 }
 
 .chat-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(140deg, hsl(var(--primary)), hsl(var(--primary) / 0.8)); /* Use primary */
-  border-radius: 5px; /* Adjusted radius */
+  background: linear-gradient(140deg, hsl(var(--primary) / 0.8), hsl(var(--primary) / 0.6));
+  border-radius: 4px;
 }
 
 .chat-container::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(140deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.7)); /* Use primary */
+  background: linear-gradient(140deg, hsl(var(--primary)), hsl(var(--primary) / 0.7));
 }
 
 /* Mobile Optimizations */
+/* ... keep existing code (mobile optimizations, focus states, hover effects) */
 @media (max-width: 768px) {
   .hero-title {
     @apply text-4xl; /* Further reduced for mobile */
@@ -493,6 +533,8 @@
   .chat-input {
     @apply text-sm px-5 py-4; /* Adjusted size & padding */
   }
+
+  /* Sidebar might be handled by shadcn/ui's mobile sheet view, verify this */
 }
 
 /* Premium Focus States */
@@ -500,7 +542,3 @@
 .chat-input:focus {
   box-shadow: 0 0 0 2px hsla(var(--primary), 0.25); /* Adjusted shadow */
 }
-
-/* Enhanced Hover Effects */
-/* ... keep existing code (hover effects, slightly adjusted in card definitions) */
-
