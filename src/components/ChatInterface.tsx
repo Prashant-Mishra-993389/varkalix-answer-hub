@@ -175,8 +175,7 @@ const ChatInterface: React.FC = () => {
         headers: {
           'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://varkalix-ai.com', // Consider making this dynamic or configurable
-          'X-Title': 'Varkalix AI Elite' // Consider making this dynamic or configurable
+          // Removed 'HTTP-Referer' and 'X-Title' headers
         },
         body: JSON.stringify({
           model: modelIdentifier,
@@ -196,7 +195,9 @@ const ChatInterface: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error(`API call failed: ${response.status}`);
+        const errorBody = await response.text();
+        console.error(`API call failed for ${modelIdentifier}: ${response.status} ${response.statusText}`, errorBody);
+        throw new Error(`API call to ${modelIdentifier} failed: ${response.status} ${response.statusText}. Body: ${errorBody}`);
       }
 
       const data = await response.json();
@@ -215,8 +216,10 @@ const ChatInterface: React.FC = () => {
       };
     } catch (error) {
       console.error(`Error calling ${modelIdentifier}:`, error);
+      // Ensure the error message is propagated or handled for toast
+      const errorMessage = error instanceof Error ? error.message : String(error);
       return {
-        response: 'Error processing request. Please try again.',
+        response: `Error processing request with ${modelIdentifier}. ${errorMessage}`,
         confidence: 50
       };
     }
@@ -238,8 +241,7 @@ Create your superior meta-synthesis.`;
         headers: {
           'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://varkalix-ai.com',
-          'X-Title': 'Varkalix AI Elite'
+          // Removed 'HTTP-Referer' and 'X-Title' headers
         },
         body: JSON.stringify({
           model: AGGREGATOR_MODEL.id,
@@ -252,7 +254,11 @@ Create your superior meta-synthesis.`;
         })
       });
 
-      if (!response.ok) throw new Error(`Meta-aggregator failed: ${response.status}`);
+      if (!response.ok) {
+        const errorBody = await response.text();
+        console.error(`Meta-aggregator API call failed: ${response.status} ${response.statusText}`, errorBody);
+        throw new Error(`Meta-aggregator failed: ${response.status} ${response.statusText}. Body: ${errorBody}`);
+      }
 
       const data = await response.json();
       const fullResponse = data.choices[0]?.message?.content || 'Unable to generate synthesis';
@@ -267,13 +273,13 @@ Create your superior meta-synthesis.`;
       };
     } catch (error) {
       console.error('Meta-aggregator error:', error);
-      // Fallback to best individual response if aggregator fails
+      const errorMessage = error instanceof Error ? error.message : String(error);
       const bestResponse = aiResponses.length > 0 
         ? aiResponses.reduce((prev, current) => (prev.confidence > current.confidence ? prev : current))
-        : { response: "Could not synthesize due to an error.", confidence: 0 }; // Handle empty aiResponses
+        : { response: "Could not synthesize due to an error.", confidence: 0 };
       
       return {
-        response: `Enhanced synthesis (fallback): ${bestResponse.response}`,
+        response: `Enhanced synthesis (fallback due to error: ${errorMessage}): ${bestResponse.response}`,
         reasoning: 'Optimized response with analytical enhancement (fallback logic)',
         confidence: bestResponse.confidence > 0 ? Math.min(bestResponse.confidence + 8, 96) : 40
       };
@@ -362,6 +368,18 @@ Create your superior meta-synthesis.`;
             return msg;
         }));
 
+        // Check if any AI call returned an error message within the response
+        const aiErrorInResponse = finalAIResponses.some(r => r.response.startsWith("Error processing request"));
+        if (aiErrorInResponse) {
+            const firstError = finalAIResponses.find(r => r.response.startsWith("Error processing request"));
+            toast({
+                title: "AI Model Error",
+                description: firstError ? firstError.response : "One or more AI models failed to respond.",
+                variant: "destructive"
+            });
+            // Potentially skip aggregator or handle differently
+        }
+
         const aggregatedResult = await callMetaAggregator(userMessage.content as string, finalAIResponses);
         
         const aggregatorMessage: Message = {
@@ -372,22 +390,32 @@ Create your superior meta-synthesis.`;
           reasoning: aggregatedResult.reasoning,
           timestamp: new Date()
         };
+        
+        // Check if aggregator also returned an error
+        if (aggregatedResult.response.includes("fallback due to error")) {
+            toast({
+                title: "Meta-Aggregator Error",
+                description: "Failed to synthesize responses, showing fallback. " + aggregatedResult.response,
+                variant: "warning"
+            });
+        }
 
         setMessages(prev => [...prev, aggregatorMessage]);
         setIsLoading(false);
       }, Math.min(maxTypewriterDelay, 3000));
 
     } catch (error) {
-      console.error('Processing error:', error);
+      console.error('Processing error in handleSubmit:', error);
+      const errorMessage = error instanceof Error ? error.message : "An unknown error occurred during processing.";
       toast({
         title: "Processing Error",
-        description: "Failed to process with AI models. Please try again.",
+        description: `Failed to process with AI models. ${errorMessage}`,
         variant: "destructive"
       });
       setIsLoading(false);
       setMessages(prev => prev.map(msg => {
         if (msg.type === 'ai-group' && Array.isArray(msg.content)) {
-            const updatedContent = msg.content.map(resp => ({...resp, isTyping: false}));
+            const updatedContent = msg.content.map(resp => ({...resp, isTyping: false, response: resp.response || "Error"}));
             return {...msg, content: updatedContent};
         }
         return msg;
@@ -487,13 +515,10 @@ Create your superior meta-synthesis.`;
   }
 
   return (
-    <div className="flex flex-col h-full relative"> {/* Changed h-screen to h-full */}
+    <div className="flex flex-col h-full relative">
       <FloatingOrbs />
       
-      {/* Chat header is now part of Layout.tsx, so it's removed from here */}
-      {/* The h1 for Varkalix AI and Elite AI Models Active badge are in Layout.tsx */}
-
-      <ScrollArea className="flex-1 chat-container relative z-10 p-6" ref={scrollAreaRef}> {/* Added p-6 for padding */}
+      <ScrollArea className="flex-1 chat-container relative z-10 p-6" ref={scrollAreaRef}>
         <div className="space-y-6">
           {messages.map((message) => {
             if (message.type === 'user') {
@@ -638,8 +663,7 @@ Create your superior meta-synthesis.`;
         </div>
       </ScrollArea>
 
-      {/* Chat input is now also part of the main view, not fixed at bottom of screen if content is short */}
-      <div className="chat-input-container p-6 border-t border-border relative z-10 bg-background/80 backdrop-blur-md"> {/* Removed fixed positioning, added padding and border */}
+      <div className="chat-input-container p-6 border-t border-border relative z-10 bg-background/80 backdrop-blur-md">
         <form onSubmit={(e) => handleSubmit(e)} className="chat-input-wrapper">
           <Textarea
             ref={textareaRef}
@@ -652,7 +676,7 @@ Create your superior meta-synthesis.`;
           />
           <Button 
             type="submit" 
-            className="glass-send-button" // This class might need to be updated or restyled
+            className="glass-send-button"
             disabled={isLoading || !inputValue.trim()}
           >
             <Send className="w-5 h-5" />

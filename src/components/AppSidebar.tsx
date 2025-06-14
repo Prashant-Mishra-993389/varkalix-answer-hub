@@ -14,7 +14,7 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   useSidebar,
-} from '@/components/ui/sidebar'; // Assuming this is the correct path
+} from '@/components/ui/sidebar';
 import { ChatSession } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -32,7 +32,7 @@ const AppSidebar: React.FC<AppSidebarProps> = ({ chatSessions, onNewChat, onSele
   return (
     <Sidebar
       className={state === 'collapsed' ? "w-16" : "w-72"}
-      collapsible={true} // default is offcanvas, we want it to be able to collapse to icon only
+      collapsible="icon" // Changed from true to "icon" to fix TS2322 and define collapse behavior
     >
       <SidebarHeader className="p-4 flex items-center justify-between">
         {state === 'expanded' && <h1 className="text-xl font-semibold text-foreground">Varkalix AI</h1>}
@@ -95,3 +95,4 @@ const AppSidebar: React.FC<AppSidebarProps> = ({ chatSessions, onNewChat, onSele
 };
 
 export default AppSidebar;
+
