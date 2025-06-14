@@ -260,42 +260,69 @@ Sidebar.displayName = "Sidebar"
 const SidebarTrigger = React.forwardRef<
   HTMLButtonElement,
   Omit<React.ComponentPropsWithoutRef<typeof Button>, "asChild"> & { asChild?: boolean }
->(({
-  className,
-  variant = "ghost", // Default variant for the trigger
-  size = "icon",     // Default size for the trigger
-  asChild = false,
-  onClick,           // User-provided onClick
-  children,          // Children from the user of SidebarTrigger
-  ...props
-}, ref) => {
-  const { toggleSidebar } = useSidebar();
-  const Comp = asChild ? Slot : Button;
+>(
+  (props, ref) => {
+    const {
+      asChild = false,
+      className: pClassName,
+      children: pChildren,
+      onClick: pOnClick,
+      // Destructure variant and size from props, providing defaults
+      variant: pVariant,
+      size: pSize,
+      ...triggerProps // Remaining props for the Button or Slot
+    } = props;
 
-  const buttonContent = asChild ? children : (
-    <>
-      <PanelLeft />
-      <span className="sr-only">Toggle Sidebar</span>
-    </>
-  );
+    const { toggleSidebar } = useSidebar();
 
-  return (
-    <Comp
-      ref={ref}
-      data-sidebar="trigger"
-      variant={variant} // Pass variant and size; Slot forwards if child accepts.
-      size={size}
-      className={cn(asChild ? "" : "h-7 w-7", className)} // Base style for default, child can override.
-      onClick={(event) => {
-        onClick?.(event); // Call user's onClick if provided
-        toggleSidebar();  // Always call internal toggle
-      }}
-      {...props}
-    >
-      {buttonContent}
-    </Comp>
-  );
-});
+    const Comp = asChild ? Slot : Button;
+
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      // Call the user-provided onClick handler, casting event type if necessary
+      if (pOnClick) {
+        pOnClick(event as unknown as React.MouseEvent<HTMLButtonElement, MouseEvent>);
+      }
+      // Always toggle the sidebar
+      toggleSidebar();
+    };
+
+    if (asChild) {
+      // If asChild is true, use Slot and pass props to it.
+      // The child component is responsible for its own presentation.
+      // SidebarTrigger's own variant and size are not applied here.
+      return (
+        <Comp
+          ref={ref}
+          data-sidebar="trigger"
+          className={pClassName} // Use className directly from props
+          onClick={handleClick}
+          {...triggerProps} // Pass down other relevant props
+        >
+          {pChildren}
+        </Comp>
+      );
+    }
+
+    // If asChild is false, render a Button with specified or default variant and size.
+    const variant = pVariant ?? "ghost";
+    const size = pSize ?? "icon";
+
+    return (
+      <Button
+        ref={ref}
+        data-sidebar="trigger"
+        variant={variant}
+        size={size}
+        className={cn("h-7 w-7", pClassName)} // Apply default and user-provided classNames
+        onClick={handleClick}
+        {...triggerProps}
+      >
+        <PanelLeft />
+        <span className="sr-only">Toggle Sidebar</span>
+      </Button>
+    );
+  }
+);
 SidebarTrigger.displayName = "SidebarTrigger"
 
 const SidebarRail = React.forwardRef<
