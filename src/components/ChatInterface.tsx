@@ -1,11 +1,10 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Send, ArrowUp, Copy, ThumbsUp, ThumbsDown, Bot, User, Sparkles, Brain, Search, Target, Zap } from 'lucide-react';
+import { Send, ArrowUp, Copy, ThumbsUp, ThumbsDown, Bot, User, Sparkles, Brain, Search, Target, Zap, type LucideProps } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -21,7 +20,7 @@ interface AIResponse {
   model: string;
   response: string;
   confidence: number;
-  icon: React.ComponentType;
+  icon: React.FC<LucideProps>; // Changed from React.ComponentType
   color: string;
 }
 
@@ -104,7 +103,7 @@ const ChatInterface = () => {
         clearInterval(typeInterval);
         callback();
       }
-    }, 15);
+    }, 15); // Typewriter speed
   };
 
   const filterPhiResponse = (response: string): string => {
@@ -128,7 +127,6 @@ const ChatInterface = () => {
     try {
       let systemPrompt = 'You are an elite AI expert. Provide concise, insightful responses in 2-3 sentences maximum. Be direct and helpful.';
       
-      // Special handling for Phi-4 to suppress reasoning output
       if (model.includes('phi-4')) {
         systemPrompt = 'You are an expert AI. Think through the problem carefully but only output your final answer directly to the user. Do not show your reasoning process or internal thoughts. Provide only the clear, helpful answer in 2-3 sentences maximum.';
       }
@@ -165,7 +163,6 @@ const ChatInterface = () => {
       const data = await response.json();
       let aiResponse = data.choices[0]?.message?.content || 'Unable to process request';
       
-      // Filter Phi-4 response if needed
       if (model.includes('phi-4')) {
         aiResponse = filterPhiResponse(aiResponse);
       }
@@ -260,13 +257,12 @@ Create your superior meta-synthesis.`;
     setIsStarted(true);
 
     try {
-      // Create AI responses group immediately
       const aiGroupId = `ai-group-${Date.now()}`;
       const initialAIResponses: AIResponse[] = AI_MODELS.map(model => ({
         model: model.name,
         response: '',
         confidence: 0,
-        icon: model.icon,
+        icon: model.icon, // This should now be React.FC<LucideProps>
         color: model.color
       }));
 
@@ -280,11 +276,9 @@ Create your superior meta-synthesis.`;
 
       setMessages(prev => [...prev, aiGroupMessage]);
 
-      // Call all AI models in parallel for faster response
       const aiPromises = AI_MODELS.map(model => callAI(userMessage.content as string, model.id));
       const results = await Promise.all(aiPromises);
 
-      // Update AI responses with typewriter effect
       results.forEach((result, index) => {
         setTimeout(() => {
           typewriterEffect(result.response, aiGroupId, index, () => {
@@ -292,21 +286,22 @@ Create your superior meta-synthesis.`;
               if (msg.id === aiGroupId && Array.isArray(msg.content)) {
                 const updatedContent = [...msg.content];
                 updatedContent[index].confidence = result.confidence;
+                // Ensure icon compatibility if it's part of updatedContent[index] being spread
+                // updatedContent[index] = { ...updatedContent[index], confidence: result.confidence };
                 return { ...msg, content: updatedContent };
               }
               return msg;
             }));
           });
-        }, index * 50);
+        }, index * 50); // Stagger typewriter start
       });
 
-      // Call meta-aggregator after a brief delay
       setTimeout(async () => {
         const finalAIResponses: AIResponse[] = results.map((result, index) => ({
           model: AI_MODELS[index].name,
           response: result.response,
           confidence: result.confidence,
-          icon: AI_MODELS[index].icon,
+          icon: AI_MODELS[index].icon, // This should now be React.FC<LucideProps>
           color: AI_MODELS[index].color
         }));
 
@@ -323,7 +318,7 @@ Create your superior meta-synthesis.`;
 
         setMessages(prev => [...prev, aggregatorMessage]);
         setIsLoading(false);
-      }, 500);
+      }, 500); // Delay for aggregator after individual AIs type out
 
     } catch (error) {
       console.error('Processing error:', error);
@@ -443,11 +438,12 @@ Create your superior meta-synthesis.`;
                 <div key={message.id} className="ai-responses-container slide-in-left">
                   <div className="ai-responses-grid">
                     {message.content.map((aiResponse, index) => {
-                      const IconComponent = aiResponse.icon;
+                      const IconComponent = aiResponse.icon; // IconComponent is now React.FC<LucideProps>
                       return (
                         <div key={index} className="ai-response-card">
                           <div className="ai-response-header">
                             <div className="flex items-center space-x-3">
+                              {/* The 'className' prop should now be valid for IconComponent */}
                               <IconComponent className="w-5 h-5" color={aiResponse.color} />
                               <span className="ai-model-name">{aiResponse.model}</span>
                             </div>
@@ -479,13 +475,15 @@ Create your superior meta-synthesis.`;
             }
 
             if (message.type === 'aggregator') {
+              const AggregatorIcon = AGGREGATOR_MODEL.icon; // AGGREGATOR_MODEL.icon is 'Target' from lucide-react
               return (
                 <div key={message.id} className="ai-responses-container zoom-in">
                   <div className="aggregator-response">
                     <div className="aggregator-header">
                       <div className="flex items-center space-x-4">
                         <div className="aggregator-icon">
-                          <Target className="w-7 h-7" color={AGGREGATOR_MODEL.color} />
+                           {/* 'color' prop should be valid for AggregatorIcon */}
+                          <AggregatorIcon className="w-7 h-7" color={AGGREGATOR_MODEL.color} />
                         </div>
                         <div>
                           <span className="aggregator-title">🎯 Elite Meta-Synthesis</span>
