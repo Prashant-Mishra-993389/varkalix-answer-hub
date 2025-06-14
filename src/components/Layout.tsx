@@ -1,9 +1,9 @@
 
 import React from 'react';
-import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar"; // Updated import
 import AppSidebar from '@/components/AppSidebar';
 import { PanelLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button'; // Import Button
+import { Button } from '@/components/ui/button';
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -18,12 +18,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 <span className="sr-only">Toggle Sidebar</span>
               </Button>
             </SidebarTrigger>
-            {/* Header content can be added here later, e.g., page title or user menu */}
              <div className="flex-1">
               <h1 className="text-xl font-semibold ml-2">Varkalix AI</h1>
             </div>
           </header>
-          <SidebarInset> {/* Replaces main tag for proper sidebar integration */}
+          <SidebarInset>
             <div className="flex-1 p-4 md:p-6">
               {children}
             </div>
@@ -35,4 +34,3 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 };
 
 export default Layout;
-

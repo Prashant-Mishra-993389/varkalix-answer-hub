@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,49 +7,48 @@
 
 @layer base {
   :root {
-    /* Adjusted Premium Dark Theme - Softer Tones, closer to reference */
-    --background: 222 47% 11%; /* Darker, more saturated blue-gray */
-    --foreground: 210 40% 98%; /* Brighter foreground for contrast */
+    /* New Teal/Cyan Theme inspired by reference */
+    --background: 220 60% 7%; /* Very Dark Blue-Cyan */
+    --foreground: 180 10% 95%; /* Light Gray-Cyan */
 
-    --muted: 223 47% 16%; /* Slightly lighter muted for depth */
-    --muted-foreground: 215 20% 65%; /* Softer muted foreground */
+    --muted: 215 50% 12%; /* Dark Muted Blue-Cyan */
+    --muted-foreground: 190 15% 70%; /* Muted Gray-Cyan */
 
-    --popover: 224 71% 4%; /* Very dark popover */
-    --popover-foreground: 210 40% 98%;
+    --popover: 220 70% 5%; /* Deepest Blue-Cyan for Popovers */
+    --popover-foreground: 180 10% 95%;
 
-    --card: 222 43% 13%; /* Darker card */
-    --card-foreground: 210 40% 98%;
+    --card: 218 55% 9%; /* Dark Card Blue-Cyan */
+    --card-foreground: 180 10% 95%;
 
-    --border: 217 33% 25%; /* Slightly more visible border */
-    --input: 217 33% 18%; /* Darker input background */
+    --border: 210 40% 20%; /* Softer Border Blue-Cyan */
+    --input: 210 40% 15%; /* Dark Input Blue-Cyan */
 
-    --primary: 255 79% 66%; /* Brighter, more vibrant purple */
-    --primary-foreground: 26 83% 98%;
+    --primary: 170 70% 45%; /* Vibrant Teal */
+    --primary-foreground: 210 100% 98%; /* Bright white/very light cyan for primary text */
+    
+    --secondary: 190 65% 40%; /* Bright Cyan */
+    --secondary-foreground: 210 100% 98%;
 
-    --secondary: 217 33% 18%; /* Darker secondary */
-    --secondary-foreground: 210 40% 98%;
+    --accent: 180 60% 50%; /* Accent Cyan/Teal */
+    --accent-foreground: 210 100% 98%;
 
-    --accent: 217 33% 18%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 63% 31%;
+    --destructive: 0 63% 31%; /* Kept standard destructive */
     --destructive-foreground: 210 40% 98%;
 
-    --ring: 255 79% 70%; /* Ring to match primary */
+    --ring: 170 75% 50%; /* Ring to match primary (Teal) */
 
-    --radius: 0.75rem; /* Slightly smaller radius for a sharper look */
+    --radius: 0.75rem;
 
-    /* Sidebar specific variables - can be customized further */
-    --sidebar-width: 16rem; /* Default expanded width */
-    --sidebar-width-icon: 4rem; /* Collapsed width (icons only) */
-    --sidebar-bg: hsl(var(--muted)); /* Sidebar background */
+    /* Sidebar specific variables */
+    --sidebar-width: 16rem;
+    --sidebar-width-icon: 4rem; 
+    --sidebar-bg: hsl(var(--muted));
     --sidebar-fg: hsl(var(--muted-foreground));
     --sidebar-border: hsl(var(--border));
   }
 
   .dark {
-    /* Ensure dark theme variables are applied if using a theme switcher later */
-    /* For now, these are the default root variables */
+    /* Dark theme variables are the default root variables */
   }
 }
 
@@ -64,44 +62,39 @@
     font-family: "Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     overflow-x: hidden;
-    /* Removed old gradient, new background elements will handle visuals */
     min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    font-weight: 700; /* Re-asserting for clarity */
+    font-weight: 700;
   }
 }
 
 @layer components {
-  /* Remove or significantly update old hero styles */
   .hero-container, .hero-title, .hero-subtitle, .hero-description, .glass-input-container, .glass-input-wrapper, .glass-input, .glass-send-button, .conversation-starter-container, .conversation-starter-button {
     /* These are largely replaced by the new layout and ChatInterface structure */
-    /* Some styles might be repurposed for the new "Hey! I'm Varkalix AI" screen */
   }
   
   .new-starter-button {
     @apply bg-muted/50 hover:bg-muted border-border text-foreground hover:border-primary;
     @apply transition-all duration-200 ease-in-out;
-    @apply text-base p-4 rounded-lg; /* Increased padding and font size for prominence */
+    @apply text-base p-4 rounded-lg;
   }
 
-  /* New Chat Input Styles (for both landing and chat view) */
   .new-chat-input-wrapper {
     @apply relative flex items-center w-full;
-    background-color: hsl(var(--input)); /* Use new input color */
-    border-radius: var(--radius); /* Consistent border radius */
+    background-color: hsl(var(--input));
+    border-radius: var(--radius);
     border: 1px solid hsl(var(--border));
-    box-shadow: 0 4px 12px hsla(var(--primary), 0.1); /* Softer shadow */
+    box-shadow: 0 4px 12px hsla(var(--primary), 0.1);
   }
 
   .new-chat-input {
     @apply w-full min-h-[56px] max-h-[180px] py-4 text-base resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-muted-foreground font-medium text-foreground;
-    /* Padding adjusted by inline styles for icon buttons */
   }
   
-  .new-input-button { /* For Paperclip or other left-side icons */
+  .new-input-button {
     @apply text-muted-foreground hover:text-primary;
   }
 
@@ -118,21 +111,14 @@
     @apply bg-muted opacity-50 cursor-not-allowed;
   }
 
-
-  /* Chat Interface specific styles - update existing ones */
-  /* Chat header is now in Layout.tsx, old .chat-header might not be needed */
-  /* .chat-header { ... } */
-
   .chat-container {
-    @apply flex-1 px-4 py-6 md:px-6; /* Adjusted padding */
-    /* min-height: 100vh; No longer needed as it's part of flex layout */
+    @apply flex-1 px-4 py-6 md:px-6;
     overflow-y: auto !important;
     scroll-behavior: smooth;
   }
 
-  /* User Message Layout - minor adjustments if needed */
   .user-message-group {
-    @apply flex justify-end mb-6 max-w-full md:max-w-4xl mx-auto; /* Adjusted max-width */
+    @apply flex justify-end mb-6 max-w-full md:max-w-4xl mx-auto;
   }
 
   .user-message-content {
@@ -140,61 +126,58 @@
   }
 
   .user-message-bubble {
-    @apply rounded-2xl p-4 md:p-5 shadow-lg; /* Adjusted padding */
-    background: linear-gradient(140deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.75));
+    @apply rounded-2xl p-4 md:p-5 shadow-lg;
+    background: linear-gradient(140deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.75)); /* Teal gradient */
     color: hsl(var(--primary-foreground));
-    box-shadow: 0 10px 30px hsla(var(--primary), 0.25); /* Adjusted shadow */
+    box-shadow: 0 10px 30px hsla(var(--primary), 0.25);
   }
   
   .user-message-bubble p {
     @apply text-base leading-relaxed font-medium;
   }
 
-
-  /* AI Responses Grid Layout - minor adjustments if needed */
   .ai-responses-container {
-    @apply max-w-full md:max-w-5xl mx-auto mb-8 md:mb-10; /* Adjusted margin & max-width */
+    @apply max-w-full md:max-w-5xl mx-auto mb-8 md:mb-10;
   }
 
   .ai-responses-grid {
-    @apply grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5 mb-6; /* Adjusted gap */
+    @apply grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5 mb-6;
   }
 
   .ai-response-card {
     @apply rounded-xl p-4 md:p-5 backdrop-blur-md border transition-all duration-300 hover:scale-[1.015] hover:shadow-xl;
     background: hsl(var(--card) / 0.85);
     border-color: hsl(var(--border) / 0.5);
-    box-shadow: 0 10px 30px hsla(var(--primary), 0.08); /* Adjusted shadow */
+    box-shadow: 0 10px 30px hsla(var(--primary), 0.08);
   }
   
   .ai-response-card:hover {
-    border-color: hsl(var(--primary) / 0.4);
-    box-shadow: 0 15px 40px hsla(var(--primary), 0.15); /* Adjusted hover shadow */
+    border-color: hsl(var(--primary) / 0.4); /* Teal border on hover */
+    box-shadow: 0 15px 40px hsla(var(--primary), 0.15);
   }
 
-  /* ... keep existing code for .ai-response-header, .ai-model-name, .confidence-badge, .ai-response-text, .typing-indicator */
   .ai-response-header {
-    @apply flex items-center justify-between mb-3 pb-2.5 border-b border-gray-600/20; /* Adjusted spacing & border */
+    @apply flex items-center justify-between mb-3 pb-2.5 border-b border-muted-foreground/20; /* Adjusted border color */
   }
 
   .ai-model-name {
-    @apply text-base font-bold text-gray-200; /* Adjusted size */
+    @apply text-base font-bold text-foreground/90; /* Adjusted color */
   }
 
   .confidence-badge {
-    @apply px-3 py-1.5 text-xs font-bold rounded-md border; /* Adjusted padding, size, radius */
-    background: linear-gradient(140deg, hsla(var(--primary), 0.1), hsla(var(--primary), 0.05)); /* Use primary */
-    border-color: hsla(var(--primary), 0.3); /* Use primary */
-    color: hsl(var(--primary)); /* Use primary */
+    @apply px-3 py-1.5 text-xs font-bold rounded-md border;
+    background: linear-gradient(140deg, hsla(var(--primary), 0.1), hsla(var(--primary), 0.05)); /* Teal badge */
+    border-color: hsla(var(--primary), 0.3);
+    color: hsl(var(--primary));
   }
 
   .ai-response-text {
-    @apply text-sm leading-relaxed font-normal text-gray-300; /* Adjusted size, weight, leading */
-    min-height: 40px; /* Ensure some height for typing indicator */
+    @apply text-sm leading-relaxed font-normal text-muted-foreground; /* Adjusted color */
+    min-height: 40px;
   }
   
   .typing-indicator span {
-    @apply inline-block w-1.5 h-1.5 bg-gray-400 rounded-full mx-0.5;
+    @apply inline-block w-1.5 h-1.5 bg-muted-foreground/70 rounded-full mx-0.5; /* Adjusted color */
     animation: typing-bounce 1.2s infinite ease-in-out;
   }
   .typing-indicator span:nth-child(2) {
@@ -204,152 +187,136 @@
     animation-delay: 0.4s;
   }
 
-
-  /* Aggregator Response - minor adjustments */
   .aggregator-response {
     @apply rounded-xl p-5 md:p-7 backdrop-blur-md border shadow-xl;
-    background: linear-gradient(140deg, hsl(var(--card) / 0.1), hsl(var(--primary) / 0.05));
+    background: linear-gradient(140deg, hsl(var(--card) / 0.1), hsl(var(--primary) / 0.05)); /* Teal accent gradient */
     border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 15px 50px hsla(var(--primary), 0.18); /* Adjusted shadow */
+    box-shadow: 0 15px 50px hsla(var(--primary), 0.18);
   }
-  /* ... keep existing code for other aggregator styles (.aggregator-header, .aggregator-icon, etc.) */
-    .aggregator-header {
-    @apply flex items-center justify-between mb-5 pb-3.5 border-b border-gray-600/20; /* Adjusted spacing & border */
+  .aggregator-header {
+    @apply flex items-center justify-between mb-5 pb-3.5 border-b border-muted-foreground/20; /* Adjusted border */
   }
 
   .aggregator-icon {
-    @apply w-12 h-12 rounded-xl flex items-center justify-center; /* Adjusted size & radius */
-    background: linear-gradient(140deg, hsla(var(--primary), 0.2), hsla(var(--primary), 0.1)); /* Use primary */
-    border: 1px solid hsla(var(--primary), 0.4); /* Use primary */
+    @apply w-12 h-12 rounded-xl flex items-center justify-center;
+    background: linear-gradient(140deg, hsla(var(--primary), 0.2), hsla(var(--primary), 0.1)); /* Teal icon bg */
+    border: 1px solid hsla(var(--primary), 0.4);
   }
 
   .aggregator-title {
-    @apply text-xl font-black text-gray-100; /* Adjusted size */
+    @apply text-xl font-black text-foreground; /* Adjusted color */
   }
 
   .aggregator-subtitle {
-    @apply text-xs text-gray-400 font-medium mt-0.5; /* Adjusted size */
+    @apply text-xs text-muted-foreground font-medium mt-0.5; /* Adjusted color */
   }
 
   .confidence-badge-large {
-    @apply px-3.5 py-1.5 text-sm font-bold rounded-md border; /* Adjusted padding, size, radius */
-    background: linear-gradient(140deg, hsla(var(--primary), 0.15), hsla(var(--primary), 0.1)); /* Use primary */
-    border-color: hsla(var(--primary), 0.35); /* Use primary */
-    color: hsl(var(--primary)); /* Use primary */
+    @apply px-3.5 py-1.5 text-sm font-bold rounded-md border;
+    background: linear-gradient(140deg, hsla(var(--primary), 0.15), hsla(var(--primary), 0.1)); /* Teal badge */
+    border-color: hsla(var(--primary), 0.35);
+    color: hsl(var(--primary));
   }
 
   .confidence-meter {
-    @apply w-20 h-2.5 bg-gray-700/50 rounded-full overflow-hidden; /* Adjusted size */
+    @apply w-20 h-2.5 bg-muted/50 rounded-full overflow-hidden; /* Adjusted bg */
   }
 
   .confidence-fill {
     @apply h-full rounded-full transition-all duration-1000;
-    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.7)); /* Use primary */
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.7)); /* Teal fill */
   }
 
   .aggregator-text {
-    @apply text-base leading-relaxed font-medium text-gray-200 mb-5; /* Adjusted size & margin */
+    @apply text-base leading-relaxed font-medium text-foreground/90 mb-5; /* Adjusted color */
   }
 
   .aggregator-reasoning {
-    @apply mb-5 p-3.5 rounded-xl; /* Adjusted padding, radius, margin */
-    background: hsla(var(--primary), 0.05); /* Use primary */
-    border: 1px solid hsla(var(--primary), 0.15); /* Use primary */
+    @apply mb-5 p-3.5 rounded-xl;
+    background: hsla(var(--primary), 0.05); /* Teal accent bg */
+    border: 1px solid hsla(var(--primary), 0.15);
   }
 
   .reasoning-label {
-    @apply flex items-center text-xs font-bold text-purple-300 mb-1.5; /* Adjusted size & margin */
+    @apply flex items-center text-xs font-bold text-primary/80 mb-1.5; /* Teal label */
   }
 
   .reasoning-text {
-    @apply text-xs text-gray-400 leading-relaxed; /* Adjusted size */
+    @apply text-xs text-muted-foreground leading-relaxed; /* Adjusted color */
   }
 
   .aggregator-actions {
-    @apply flex items-center space-x-2.5 pt-3.5 border-t border-gray-600/20; /* Adjusted spacing & border */
+    @apply flex items-center space-x-2.5 pt-3.5 border-t border-muted-foreground/20; /* Adjusted border */
   }
 
   .action-button {
-    @apply h-9 px-3.5 text-xs text-gray-300 hover:text-gray-100 hover:bg-gray-700/40 rounded-md transition-all duration-200; /* Adjusted size, padding, radius */
+    @apply h-9 px-3.5 text-xs text-muted-foreground hover:text-foreground/90 hover:bg-muted/40 rounded-md transition-all duration-200; /* Adjusted colors */
   }
 
-
-  /* Premium Loading Animation - minor adjustments */
   .loading-container {
     @apply flex items-center justify-center py-10 md:py-12;
   }
-  /* ... keep existing code for .loading-content, .loading-spinner etc. */
   .loading-content {
-    @apply flex items-center space-x-6 p-8 rounded-2xl backdrop-blur-lg; /* Adjusted padding, radius, spacing */
-    background: hsla(var(--card), 0.85); /* Use card */
-    border: 1px solid hsla(var(--border), 0.4); /* Use border */
-    box-shadow: 0 15px 40px hsla(var(--primary), 0.1); /* Adjusted shadow */
+    @apply flex items-center space-x-6 p-8 rounded-2xl backdrop-blur-lg;
+    background: hsla(var(--card), 0.85);
+    border: 1px solid hsla(var(--border), 0.4);
+    box-shadow: 0 15px 40px hsla(var(--primary), 0.1);
   }
 
   .loading-spinner {
-    @apply w-8 h-8 border-2 rounded-full animate-spin; /* Adjusted size */
-    border-color: hsla(var(--primary), 0.2); /* Use primary */
-    border-top-color: hsl(var(--primary)); /* Use primary */
+    @apply w-8 h-8 border-2 rounded-full animate-spin;
+    border-color: hsla(var(--primary), 0.2); /* Teal spinner */
+    border-top-color: hsl(var(--primary));
   }
 
   .loading-title {
-    @apply text-xl font-bold mb-2 text-gray-200; /* Adjusted size & margin */
+    @apply text-xl font-bold mb-2 text-foreground/90; /* Adjusted color */
   }
 
   .loading-subtitle {
-    @apply text-base text-gray-400 font-medium; /* Adjusted size */
+    @apply text-base text-muted-foreground font-medium; /* Adjusted color */
   }
 
-
-  /* Chat Input Container is now handled by fixed positioning in ChatInterface.tsx and Layout.tsx */
-  /* Remove old .chat-input-container, .chat-input-wrapper, .chat-input */
-
-  /* Premium Animations - Keep existing, they are general purpose */
   .slide-up, .fade-in, .slide-in-left, .zoom-in {
     /* ... keep existing animation styles ... */
   }
 
-  /* Floating Orbs / Interactive Background */
   .interactive-background-orb-container {
-    @apply fixed inset-0 pointer-events-none z-[-1] overflow-hidden; /* Ensure it's behind content */
+    @apply fixed inset-0 pointer-events-none z-[-1] overflow-hidden;
   }
-  .interactive-orb {
+  .interactive-orb { /* This will be updated further for the new bubble */
     @apply absolute rounded-full opacity-30;
-    width: 60vmax; /* Large size */
+    width: 60vmax; 
     height: 60vmax;
-    background: radial-gradient(circle, hsl(var(--primary) / 0.5) 0%, hsl(var(--primary) / 0.2) 40%, transparent 70%);
-    /* Positioned and animated via JS or more complex CSS if needed */
-    /* For now, a static large orb, centered-ish */
+    background: radial-gradient(circle, hsl(var(--primary) / 0.3) 0%, hsl(var(--secondary) / 0.15) 40%, transparent 70%); /* Teal/Cyan orb */
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     animation: slowPulse 20s infinite alternate ease-in-out, gentleDrift 40s infinite alternate ease-in-out;
   }
 
-  /* New animations for background orb */
   @keyframes slowPulse {
-    0% { opacity: 0.2; transform: translate(-50%, -50%) scale(0.9); }
-    100% { opacity: 0.4; transform: translate(-50%, -50%) scale(1.1); }
+    0% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.9); } /* Softer pulse */
+    100% { opacity: 0.35; transform: translate(-50%, -50%) scale(1.1); }
   }
   @keyframes gentleDrift {
-    0% { filter: blur(60px); transform: translate(-55%, -55%) rotate(0deg); }
-    25% { filter: blur(50px); transform: translate(-45%, -50%) rotate(10deg); }
-    50% { filter: blur(70px); transform: translate(-50%, -45%) rotate(-5deg); }
-    75% { filter: blur(55px); transform: translate(-55%, -50%) rotate(5deg); }
-    100% { filter: blur(60px); transform: translate(-55%, -55%) rotate(0deg); }
+    0% { filter: blur(70px); transform: translate(-55%, -55%) rotate(0deg); } /* More blur */
+    25% { filter: blur(60px); transform: translate(-45%, -50%) rotate(10deg); }
+    50% { filter: blur(80px); transform: translate(-50%, -45%) rotate(-5deg); }
+    75% { filter: blur(65px); transform: translate(-55%, -50%) rotate(5deg); }
+    100% { filter: blur(70px); transform: translate(-55%, -55%) rotate(0deg); }
   }
 
-  /* Remove old .floating-orb styles */
   .floating-orb {
-    /* @apply hidden; */ /* Or remove if not used elsewhere */
+    /* Removed as it's being replaced by interactive-orb and new bubble component */
   }
 }
 
-/* ... keep existing keyframes (slideUp, fadeIn, slideInLeft, zoomIn, typewriter, float, typing-bounce) ... */
+/* Keyframes */
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(30px) scale(0.98); /* Adjusted transform */
+    transform: translateY(30px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -360,7 +327,7 @@
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: scale(0.95); /* Adjusted transform */
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
@@ -371,7 +338,7 @@
 @keyframes slideInLeft {
   from {
     opacity: 0;
-    transform: translateX(-40px) scale(0.98); /* Adjusted transform */
+    transform: translateX(-40px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -382,7 +349,7 @@
 @keyframes zoomIn {
   from {
     opacity: 0;
-    transform: scale(0.85); /* Adjusted transform */
+    transform: scale(0.85);
   }
   to {
     opacity: 1;
@@ -399,62 +366,41 @@
   }
 }
 
-@keyframes float { /* This might be for old orbs, review if still needed */
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg) scale(1);
-  }
-  33% {
-    transform: translateY(-30px) rotate(120deg) scale(1.1);
-  }
-  66% {
-    transform: translateY(20px) rotate(240deg) scale(0.9);
-  }
-}
+/* Removed old float keyframe as it's not used by new orb */
 
 @keyframes typing-bounce {
   0%, 80%, 100% { transform: scale(0); }
   40% { transform: scale(1.0); }
 }
 
-/* Premium Scrollbar - keep as is */
-/* ... keep existing scrollbar styles ... */
+/* Scrollbar */
 .chat-container::-webkit-scrollbar {
-  width: 10px; /* Adjusted width */
+  width: 8px; /* Slightly slimmer scrollbar */
 }
 
 .chat-container::-webkit-scrollbar-track {
-  background: hsla(var(--card), 0.2); /* Use card */
-  border-radius: 5px; /* Adjusted radius */
+  background: hsla(var(--muted), 0.2); /* Muted track */
 }
 
 .chat-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(140deg, hsl(var(--primary)), hsl(var(--primary) / 0.8)); /* Use primary */
-  border-radius: 5px; /* Adjusted radius */
+  background: linear-gradient(140deg, hsl(var(--primary)), hsl(var(--primary) / 0.8)); /* Teal thumb */
+  border-radius: 4px;
 }
 
 .chat-container::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(140deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.7)); /* Use primary */
+  background: linear-gradient(140deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.7)); /* Lighter Teal thumb on hover */
 }
 
-
-/* Mobile Optimizations - review and update for new layout */
+/* Mobile Optimizations */
 @media (max-width: 768px) {
-  /* Sidebar will be handled by Shadcn's sheet component on mobile */
-  .new-chat-input-wrapper {
-    /* Full width on mobile is default, but ensure it looks good */
-  }
-  
   .ai-responses-grid {
     @apply grid-cols-1 gap-3;
   }
-  
-  /* ... other mobile adjustments ... */
 }
 
-/* Premium Focus States - update for new input */
-.new-chat-input:focus-within(.new-chat-input-wrapper), /* Check if this selector makes sense or apply to wrapper */
+/* Focus States */
+.new-chat-input:focus-within(.new-chat-input-wrapper),
 .new-chat-input-wrapper:has(.new-chat-input:focus) {
-  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.5), 0 4px 12px hsla(var(--primary), 0.15);
-  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.5), 0 4px 12px hsla(var(--primary), 0.15); /* Teal ring */
+  border-color: hsl(var(--primary)); /* Teal border */
 }
-

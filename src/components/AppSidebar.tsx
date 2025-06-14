@@ -12,18 +12,18 @@ import {
   SidebarMenuButton,
   SidebarTrigger,
   useSidebar,
-} from '@/components/ui/sidebar';
+} from '@/components/ui/sidebar'; // Updated import
 import { Button } from '@/components/ui/button';
 
 const menuItems = [
   { title: 'Home', url: '/', icon: Home },
-  { title: 'Chat', url: '/chat', icon: MessageSquare }, // Assuming /chat will be the main chat interface
+  { title: 'Chat', url: '/chat', icon: MessageSquare },
   { title: 'History', url: '/history', icon: History },
   { title: 'Settings', url: '/settings', icon: Settings },
 ];
 
 const AppSidebar = () => {
-  const { open, toggleSidebar } = useSidebar();
+  const { open } = useSidebar(); // Removed toggleSidebar as it's handled by SidebarTrigger
   const location = useLocation();
   const currentPath = location.pathname;
 
@@ -45,9 +45,8 @@ const AppSidebar = () => {
         {open && (
           <img src="/logo-full.svg" alt="Varkalix AI" className="h-8" />
         )}
-        {/* Updated SidebarTrigger usage: removed onClick from child Button */}
         <SidebarTrigger asChild className="hidden md:flex">
-           <Button variant="ghost" size="icon"> {/* onClick={toggleSidebar} removed */}
+           <Button variant="ghost" size="icon">
             <PanelLeft className="h-5 w-5" />
           </Button>
         </SidebarTrigger>
@@ -72,7 +71,6 @@ const AppSidebar = () => {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-4">
-        {/* User profile or other footer items can go here */}
         {open && <p className="text-xs text-muted-foreground">© 2025 Varkalix</p>}
       </SidebarFooter>
     </Sidebar>
