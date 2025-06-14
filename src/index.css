@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,7 +8,7 @@
 
 @layer base {
   :root {
-    /* New Teal/Cyan Theme inspired by reference */
+    /* Teal/Cyan Theme inspired by reference */
     --background: 220 60% 7%; /* Very Dark Blue-Cyan */
     --foreground: 180 10% 95%; /* Light Gray-Cyan */
 
@@ -72,335 +73,182 @@
 }
 
 @layer components {
-  .hero-container, .hero-title, .hero-subtitle, .hero-description, .glass-input-container, .glass-input-wrapper, .glass-input, .glass-send-button, .conversation-starter-container, .conversation-starter-button {
-    /* These are largely replaced by the new layout and ChatInterface structure */
-  }
-  
-  .new-starter-button {
-    @apply bg-muted/50 hover:bg-muted border-border text-foreground hover:border-primary;
-    @apply transition-all duration-200 ease-in-out;
-    @apply text-base p-4 rounded-lg;
-  }
-
-  .new-chat-input-wrapper {
-    @apply relative flex items-center w-full;
-    background-color: hsl(var(--input));
-    border-radius: var(--radius);
-    border: 1px solid hsl(var(--border));
-    box-shadow: 0 4px 12px hsla(var(--primary), 0.1);
-  }
-
-  .new-chat-input {
-    @apply w-full min-h-[56px] max-h-[180px] py-4 text-base resize-none border-0 focus:outline-none focus:ring-0 bg-transparent placeholder:text-muted-foreground font-medium text-foreground;
-  }
-  
-  .new-input-button {
-    @apply text-muted-foreground hover:text-primary;
-  }
-
-  .new-send-button {
-    @apply w-10 h-10 rounded-md flex items-center justify-center transition-all duration-200;
-    background-color: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
-  }
-  .new-send-button:hover {
-    background-color: hsl(var(--primary) / 0.9);
-    transform: scale(1.05);
-  }
-  .new-send-button:disabled {
-    @apply bg-muted opacity-50 cursor-not-allowed;
-  }
-
-  .chat-container {
-    @apply flex-1 px-4 py-6 md:px-6;
-    overflow-y: auto !important;
-    scroll-behavior: smooth;
-  }
-
-  .user-message-group {
-    @apply flex justify-end mb-6 max-w-full md:max-w-4xl mx-auto;
-  }
-
-  .user-message-content {
-    @apply max-w-lg md:max-w-xl;
-  }
-
-  .user-message-bubble {
-    @apply rounded-2xl p-4 md:p-5 shadow-lg;
-    background: linear-gradient(140deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.75)); /* Teal gradient */
-    color: hsl(var(--primary-foreground));
-    box-shadow: 0 10px 30px hsla(var(--primary), 0.25);
-  }
-  
-  .user-message-bubble p {
-    @apply text-base leading-relaxed font-medium;
-  }
-
-  .ai-responses-container {
-    @apply max-w-full md:max-w-5xl mx-auto mb-8 md:mb-10;
-  }
-
-  .ai-responses-grid {
-    @apply grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5 mb-6;
-  }
-
-  .ai-response-card {
-    @apply rounded-xl p-4 md:p-5 backdrop-blur-md border transition-all duration-300 hover:scale-[1.015] hover:shadow-xl;
-    background: hsl(var(--card) / 0.85);
-    border-color: hsl(var(--border) / 0.5);
-    box-shadow: 0 10px 30px hsla(var(--primary), 0.08);
-  }
-  
-  .ai-response-card:hover {
-    border-color: hsl(var(--primary) / 0.4); /* Teal border on hover */
-    box-shadow: 0 15px 40px hsla(var(--primary), 0.15);
-  }
-
-  .ai-response-header {
-    @apply flex items-center justify-between mb-3 pb-2.5 border-b border-muted-foreground/20; /* Adjusted border color */
-  }
-
-  .ai-model-name {
-    @apply text-base font-bold text-foreground/90; /* Adjusted color */
-  }
-
-  .confidence-badge {
-    @apply px-3 py-1.5 text-xs font-bold rounded-md border;
-    background: linear-gradient(140deg, hsla(var(--primary), 0.1), hsla(var(--primary), 0.05)); /* Teal badge */
-    border-color: hsla(var(--primary), 0.3);
-    color: hsl(var(--primary));
-  }
-
-  .ai-response-text {
-    @apply text-sm leading-relaxed font-normal text-muted-foreground; /* Adjusted color */
-    min-height: 40px;
-  }
-  
-  .typing-indicator span {
-    @apply inline-block w-1.5 h-1.5 bg-muted-foreground/70 rounded-full mx-0.5; /* Adjusted color */
-    animation: typing-bounce 1.2s infinite ease-in-out;
-  }
-  .typing-indicator span:nth-child(2) {
-    animation-delay: 0.2s;
-  }
-  .typing-indicator span:nth-child(3) {
-    animation-delay: 0.4s;
-  }
-
-  .aggregator-response {
-    @apply rounded-xl p-5 md:p-7 backdrop-blur-md border shadow-xl;
-    background: linear-gradient(140deg, hsl(var(--card) / 0.1), hsl(var(--primary) / 0.05)); /* Teal accent gradient */
-    border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 15px 50px hsla(var(--primary), 0.18);
-  }
-  .aggregator-header {
-    @apply flex items-center justify-between mb-5 pb-3.5 border-b border-muted-foreground/20; /* Adjusted border */
-  }
-
-  .aggregator-icon {
-    @apply w-12 h-12 rounded-xl flex items-center justify-center;
-    background: linear-gradient(140deg, hsla(var(--primary), 0.2), hsla(var(--primary), 0.1)); /* Teal icon bg */
-    border: 1px solid hsla(var(--primary), 0.4);
-  }
-
-  .aggregator-title {
-    @apply text-xl font-black text-foreground; /* Adjusted color */
-  }
-
-  .aggregator-subtitle {
-    @apply text-xs text-muted-foreground font-medium mt-0.5; /* Adjusted color */
-  }
-
-  .confidence-badge-large {
-    @apply px-3.5 py-1.5 text-sm font-bold rounded-md border;
-    background: linear-gradient(140deg, hsla(var(--primary), 0.15), hsla(var(--primary), 0.1)); /* Teal badge */
-    border-color: hsla(var(--primary), 0.35);
-    color: hsl(var(--primary));
-  }
-
-  .confidence-meter {
-    @apply w-20 h-2.5 bg-muted/50 rounded-full overflow-hidden; /* Adjusted bg */
-  }
-
-  .confidence-fill {
-    @apply h-full rounded-full transition-all duration-1000;
-    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.7)); /* Teal fill */
-  }
-
-  .aggregator-text {
-    @apply text-base leading-relaxed font-medium text-foreground/90 mb-5; /* Adjusted color */
-  }
-
-  .aggregator-reasoning {
-    @apply mb-5 p-3.5 rounded-xl;
-    background: hsla(var(--primary), 0.05); /* Teal accent bg */
-    border: 1px solid hsla(var(--primary), 0.15);
-  }
-
-  .reasoning-label {
-    @apply flex items-center text-xs font-bold text-primary/80 mb-1.5; /* Teal label */
-  }
-
-  .reasoning-text {
-    @apply text-xs text-muted-foreground leading-relaxed; /* Adjusted color */
-  }
-
-  .aggregator-actions {
-    @apply flex items-center space-x-2.5 pt-3.5 border-t border-muted-foreground/20; /* Adjusted border */
-  }
-
-  .action-button {
-    @apply h-9 px-3.5 text-xs text-muted-foreground hover:text-foreground/90 hover:bg-muted/40 rounded-md transition-all duration-200; /* Adjusted colors */
-  }
-
-  .loading-container {
-    @apply flex items-center justify-center py-10 md:py-12;
-  }
-  .loading-content {
-    @apply flex items-center space-x-6 p-8 rounded-2xl backdrop-blur-lg;
-    background: hsla(var(--card), 0.85);
-    border: 1px solid hsla(var(--border), 0.4);
-    box-shadow: 0 15px 40px hsla(var(--primary), 0.1);
-  }
-
-  .loading-spinner {
-    @apply w-8 h-8 border-2 rounded-full animate-spin;
-    border-color: hsla(var(--primary), 0.2); /* Teal spinner */
-    border-top-color: hsl(var(--primary));
-  }
-
-  .loading-title {
-    @apply text-xl font-bold mb-2 text-foreground/90; /* Adjusted color */
-  }
-
-  .loading-subtitle {
-    @apply text-base text-muted-foreground font-medium; /* Adjusted color */
-  }
-
-  .slide-up, .fade-in, .slide-in-left, .zoom-in {
-    /* ... keep existing animation styles ... */
-  }
-
-  .interactive-background-orb-container {
+  /* Interactive Background */
+  .interactive-background {
     @apply fixed inset-0 pointer-events-none z-[-1] overflow-hidden;
   }
-  .interactive-orb { /* This will be updated further for the new bubble */
-    @apply absolute rounded-full opacity-30;
-    width: 60vmax; 
-    height: 60vmax;
-    background: radial-gradient(circle, hsl(var(--primary) / 0.3) 0%, hsl(var(--secondary) / 0.15) 40%, transparent 70%); /* Teal/Cyan orb */
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    animation: slowPulse 20s infinite alternate ease-in-out, gentleDrift 40s infinite alternate ease-in-out;
+  
+  .bubble-container {
+    @apply w-full h-full;
+    perspective: 1000px;
+  }
+  
+  .interactive-bubble {
+    width: 70vmax;
+    height: 70vmax;
+    position: absolute;
+    border-radius: 100%;
+    background: radial-gradient(
+      circle at center,
+      hsla(var(--primary), 0.15) 0%,
+      hsla(var(--secondary), 0.1) 50%,
+      transparent 75%
+    );
+    box-shadow: 
+      0 0 100px 50px hsla(var(--primary), 0.05),
+      inset 0 0 80px 40px hsla(var(--primary), 0.06);
+    backdrop-filter: blur(30px);
+    transform-style: preserve-3d;
+    will-change: transform, filter;
+    opacity: 0.7;
+    transition: opacity 0.5s;
+  }
+  
+  .interactive-bubble:after {
+    content: "";
+    position: absolute;
+    inset: 10%;
+    border-radius: 100%;
+    background: radial-gradient(
+      circle at 30% 30%,
+      hsla(var(--primary), 0.2) 0%,
+      transparent 70%
+    );
+    filter: blur(20px);
   }
 
-  @keyframes slowPulse {
-    0% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.9); } /* Softer pulse */
-    100% { opacity: 0.35; transform: translate(-50%, -50%) scale(1.1); }
+  /* Conversation starters */
+  .conversation-starters {
+    @apply max-w-4xl mx-auto;
   }
-  @keyframes gentleDrift {
-    0% { filter: blur(70px); transform: translate(-55%, -55%) rotate(0deg); } /* More blur */
-    25% { filter: blur(60px); transform: translate(-45%, -50%) rotate(10deg); }
-    50% { filter: blur(80px); transform: translate(-50%, -45%) rotate(-5deg); }
-    75% { filter: blur(65px); transform: translate(-55%, -50%) rotate(5deg); }
-    100% { filter: blur(70px); transform: translate(-55%, -55%) rotate(0deg); }
+  
+  .starter-card {
+    @apply bg-muted/30 backdrop-blur-md border border-border/40 rounded-xl p-5 transition-all duration-300;
+    box-shadow: 0 8px 25px -5px hsla(var(--primary), 0.05);
+  }
+  
+  .starter-card:hover {
+    @apply border-primary/30 bg-muted/40;
+    transform: translateY(-2px) scale(1.01);
+    box-shadow: 0 15px 30px -5px hsla(var(--primary), 0.15);
+  }
+  
+  .starter-title {
+    @apply text-lg font-semibold mb-1.5 text-foreground;
+  }
+  
+  .starter-description {
+    @apply text-sm text-muted-foreground;
   }
 
-  .floating-orb {
-    /* Removed as it's being replaced by interactive-orb and new bubble component */
+  /* Chat input */
+  .chat-input-container {
+    @apply w-full;
   }
-}
-
-/* Keyframes */
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px) scale(0.98);
+  
+  .input-wrapper {
+    @apply flex items-center w-full bg-muted/30 backdrop-blur-md border border-border/40 rounded-xl overflow-hidden transition-all;
+    box-shadow: 0 8px 25px -5px hsla(var(--primary), 0.05);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+  
+  .input-wrapper:focus-within {
+    @apply border-primary/50;
+    box-shadow: 0 8px 25px -2px hsla(var(--primary), 0.15);
   }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
+  
+  .input-icon {
+    @apply flex items-center justify-center h-12 w-12 text-muted-foreground;
   }
-  to {
-    opacity: 1;
+  
+  .chat-input {
+    @apply flex-1 bg-transparent border-0 focus:outline-none focus:ring-0 py-3 px-0 text-base placeholder:text-muted-foreground text-foreground;
+  }
+  
+  .input-actions {
+    @apply flex items-center;
+  }
+  
+  .input-action-button {
+    @apply p-3 text-muted-foreground hover:text-primary transition-colors;
+  }
+  
+  .send-button {
+    @apply h-10 w-10 rounded-lg flex items-center justify-center mx-3 transition-all duration-200;
+    background: linear-gradient(140deg, hsl(var(--primary)), hsl(var(--secondary))); 
+    color: hsl(var(--primary-foreground));
+    transform-origin: center;
+  }
+  
+  .send-button:hover {
+    transform: scale(1.05);
+    filter: brightness(1.1);
+  }
+  
+  .send-button:disabled {
+    @apply opacity-50 cursor-not-allowed;
+    filter: saturate(0.5) brightness(0.8);
     transform: scale(1);
   }
-}
 
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-40px) scale(0.98);
+  /* Sidebar styles */
+  .sidebar-profile {
+    @apply flex items-center justify-between p-4;
   }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
+  
+  .profile-info {
+    @apply flex items-center gap-2;
   }
-}
-
-@keyframes zoomIn {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
+  
+  .profile-avatar {
+    @apply w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center text-primary font-semibold text-sm;
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
+  
+  .profile-name {
+    @apply text-sm font-medium;
   }
-}
-
-@keyframes typewriter {
-  from {
-    width: 0;
+  
+  /* Sidebar menu items */
+  .sidebar-nav-item {
+    @apply flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors;
   }
-  to {
-    width: 100%;
+  
+  .sidebar-nav-item:hover {
+    @apply bg-muted-foreground/10;
   }
-}
-
-/* Removed old float keyframe as it's not used by new orb */
-
-@keyframes typing-bounce {
-  0%, 80%, 100% { transform: scale(0); }
-  40% { transform: scale(1.0); }
-}
-
-/* Scrollbar */
-.chat-container::-webkit-scrollbar {
-  width: 8px; /* Slightly slimmer scrollbar */
-}
-
-.chat-container::-webkit-scrollbar-track {
-  background: hsla(var(--muted), 0.2); /* Muted track */
-}
-
-.chat-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(140deg, hsl(var(--primary)), hsl(var(--primary) / 0.8)); /* Teal thumb */
-  border-radius: 4px;
-}
-
-.chat-container::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(140deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.7)); /* Lighter Teal thumb on hover */
-}
-
-/* Mobile Optimizations */
-@media (max-width: 768px) {
-  .ai-responses-grid {
-    @apply grid-cols-1 gap-3;
+  
+  .sidebar-nav-item.active {
+    @apply bg-primary text-primary-foreground;
   }
-}
-
-/* Focus States */
-.new-chat-input:focus-within(.new-chat-input-wrapper),
-.new-chat-input-wrapper:has(.new-chat-input:focus) {
-  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.5), 0 4px 12px hsla(var(--primary), 0.15); /* Teal ring */
-  border-color: hsl(var(--primary)); /* Teal border */
+  
+  /* Animations */
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-20px);
+    }
+  }
+  
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 0.6;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  
+  /* Mobile optimizations */
+  @media (max-width: 768px) {
+    .conversation-starters {
+      @apply grid-cols-1 gap-3;
+    }
+    
+    .interactive-bubble {
+      width: 90vmax;
+      height: 90vmax;
+      opacity: 0.5;
+    }
+  }
 }

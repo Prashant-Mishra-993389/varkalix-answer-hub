@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, MessageSquare, History, Settings, PanelLeft } from 'lucide-react';
+import { Home, MessageSquare, Calendar, Mail, FileText, Settings, PanelLeft } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -12,18 +12,20 @@ import {
   SidebarMenuButton,
   SidebarTrigger,
   useSidebar,
-} from '@/components/ui/sidebar'; // Updated import
+} from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 
 const menuItems = [
   { title: 'Home', url: '/', icon: Home },
   { title: 'Chat', url: '/chat', icon: MessageSquare },
-  { title: 'History', url: '/history', icon: History },
+  { title: 'Calendar', url: '/calendar', icon: Calendar },
+  { title: 'Mail', url: '/mail', icon: Mail },
+  { title: 'Files', url: '/files', icon: FileText },
   { title: 'Settings', url: '/settings', icon: Settings },
 ];
 
 const AppSidebar = () => {
-  const { open } = useSidebar(); // Removed toggleSidebar as it's handled by SidebarTrigger
+  const { open } = useSidebar();
   const location = useLocation();
   const currentPath = location.pathname;
 
@@ -36,17 +38,20 @@ const AppSidebar = () => {
     <Sidebar
       variant="sidebar"
       collapsible="icon"
-      className="border-r bg-muted/40"
+      className="border-r bg-muted/40 backdrop-blur-sm"
     >
       <SidebarHeader className="p-4 flex justify-between items-center">
         {!open && (
-           <img src="/logo-icon.svg" alt="Varkalix AI" className="h-8 w-8" />
+          <div className="profile-avatar">R</div>
         )}
         {open && (
-          <img src="/logo-full.svg" alt="Varkalix AI" className="h-8" />
+          <div className="profile-info">
+            <div className="profile-avatar">R</div>
+            <span className="profile-name">Raf Redw</span>
+          </div>
         )}
         <SidebarTrigger asChild className="hidden md:flex">
-           <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon">
             <PanelLeft className="h-5 w-5" />
           </Button>
         </SidebarTrigger>
@@ -61,8 +66,10 @@ const AppSidebar = () => {
                 tooltip={open ? undefined : item.title}
                 className="justify-start"
               >
-                <NavLink to={item.url}>
-                  <item.icon className="h-5 w-5 mr-3" />
+                <NavLink to={item.url} className={({ isActive }) => 
+                  isActive ? "sidebar-nav-item active" : "sidebar-nav-item"
+                }>
+                  <item.icon className="h-5 w-5" />
                   {open && <span className="truncate">{item.title}</span>}
                 </NavLink>
               </SidebarMenuButton>

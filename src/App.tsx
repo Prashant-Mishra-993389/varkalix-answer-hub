@@ -6,12 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import Layout from "./components/Layout"; // Import the new Layout component
-// We'll need placeholder pages for new routes later
-// import ChatPage from "./pages/ChatPage";
-// import HistoryPage from "./pages/HistoryPage";
-// import SettingsPage from "./pages/SettingsPage";
-
+import Layout from "./components/Layout";
 
 const queryClient = new QueryClient();
 
@@ -21,14 +16,14 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Layout> {/* Wrap routes with Layout */}
+        <Layout>
           <Routes>
             <Route path="/" element={<Index />} />
-            {/* Placeholder routes for sidebar navigation, actual components to be created */}
-            <Route path="/chat" element={<Index />} /> {/* For now, /chat also points to Index */}
-            <Route path="/history" element={<div>History Page (TODO)</div>} />
-            <Route path="/settings" element={<div>Settings Page (TODO)</div>} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="/chat" element={<div className="flex items-center justify-center h-full">Chat Page</div>} />
+            <Route path="/calendar" element={<div className="flex items-center justify-center h-full">Calendar Page</div>} />
+            <Route path="/mail" element={<div className="flex items-center justify-center h-full">Mail Page</div>} />
+            <Route path="/files" element={<div className="flex items-center justify-center h-full">Files Page</div>} />
+            <Route path="/settings" element={<div className="flex items-center justify-center h-full">Settings Page</div>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Layout>
